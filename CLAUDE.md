@@ -14,12 +14,12 @@ sentence is plenty; don't make a meal of it.
 
 **Drosera** is the Lentago Labs observability suite — renamed from
 `homelab-observability` on 2026-07-04; AWS telemetry ingestion is the next
-scope expansion. **Rename status (#169):** the OIDC CI role (`drosera-github-actions-terraform`), the Terraform
-state key (`drosera/terraform.tfstate`) and LXC 105's checkout (`/opt/drosera`, WAL volume
-`drosera_alloy-data`) carry the new name, and so do all five claytonia workers, whose checkouts
-are at `/opt/drosera` since their rebuilds in lentago/claytonia#65 (closed 2026-11-04). Still on
-the old name: the pre-rename role, state key and WAL volume, kept as rollback copies until
-lentago/solidago#221 (on or after 2026-11-06) and the LXC 105 cleanup.
+scope expansion. **Rename complete (#169, 2026-11-12):** the OIDC CI role (`drosera-github-actions-terraform`), the Terraform
+state key (`drosera/terraform.tfstate`), LXC 105's checkout (`/opt/drosera`, WAL volume
+`drosera_alloy-data`) and all five claytonia workers' checkouts (`/opt/drosera`, since their rebuilds in
+lentago/claytonia#65, closed 2026-11-04) carry the new name. The rollback copies of the old names were removed on 2026-11-12
+(lentago/drosera#299 for the LXC 105 volume and unit copies; lentago/solidago#221 for the role, state key and lock digest).
+The old state key survives only as noncurrent S3 object versions.
 
 On-prem observability behind a Firewalla: **Grafana Cloud** (dashboards + Mimir + Loki) plus **Grafana Alloy** on a Proxmox LXC for ingestion. Firewalla's Fluent Bit shipper (owned by [lentago/betula](https://github.com/lentago/betula)) ships Zeek (DNS, conn, SSL) and ACL alarm logs **directly** to Grafana Cloud Loki — no LAN relay, no Alloy in the path. The `device_inventory` feed (LAN name↔IP resolution; see README § "Device inventory feed") also pushes directly, from betula's Firewalla collector. The central Alloy's Loki receiver on `:3100` serves the claytonia workers' `cr-loki.sh` events (`job="claude_runner"` — the Bullpen liveness alerts read these) and the workstation `claude-cost-export` timer (`job="claude_local"`); both feed the Claytonia — Runner Fleet dashboard. Metrics: native Alloy blackbox probes (ICMP / HTTP), `node_exporter` on Proxmox hosts, and Home Assistant’s `/api/prometheus` — all remote-written to Grafana Cloud Mimir.
 

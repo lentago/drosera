@@ -691,7 +691,7 @@ Deployment is betula's: a merge to betula's `main` reaches the box through its
 gitops loop, with no deploy step here. Smoke-test on the box without pushing:
 
 ```bash
-ssh pi@firewalla.local 'DRY_RUN=1 ~/.firewalla/firewalla-axiom-pipeline/scripts/device_inventory_publish.sh | head'
+ssh pi@firewalla.local 'DRY_RUN=1 ~/.firewalla/betula/scripts/device_inventory_publish.sh | head'
 ```
 
 Volume is negligible (~190 devices, hourly; logs not metrics, so it does not
