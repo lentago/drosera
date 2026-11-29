@@ -1097,6 +1097,24 @@ locals {
           repeat_interval = "4h"
           summary         = "${host}'s root filesystem has had under 15% free for 15m. On a PVE node / also holds `local` (/var/lib/vz: ISOs, templates, any stray disk image) and /var/log; a full root stops pmxcfs and guest starts. First diagnostic: `du -xsh /var/lib/vz/* /var/log` on ${host}."
         },
+        {
+          # #338. Presence-based: the `and on()` leaves a value only while BOTH
+          # halves hold, so the healthy case is an empty result, hence "OK".
+          # The VG half is `lvm_vg_free_bytes` < 10% of the pool size: 10 is
+          # kalmia's pve_host_thin_autoextend_percent (roles/pve_host/defaults),
+          # the size of one autoextend step. Change both together.
+          key             = "thin-pool-no-headroom-${host}"
+          name            = "Thin pool over 80% with no VG headroom — ${host}"
+          expr            = "max(lvm_thin_pool_data_percent{job=\"node\", instance=\"${host}\", vg=\"pve\"}) and on() (max(lvm_vg_free_bytes{job=\"node\", instance=\"${host}\", vg=\"pve\"}) < 0.1 * max(lvm_thin_pool_size_bytes{job=\"node\", instance=\"${host}\", vg=\"pve\"}))"
+          from_seconds    = 600
+          evaluator_type  = "gt"
+          threshold       = 80
+          for             = "10m"
+          no_data_state   = "OK" # empty == pool under 80% or the VG can still extend it
+          severity        = "warning"
+          repeat_interval = "4h"
+          summary         = "${host}'s thin pool (pve/data) is above 80% data and the pve volume group has less free space than an autoextend step (under 10% of the pool size, kalmia's pve_host_thin_autoextend_percent). 80 is kalmia's thin_pool_autoextend_threshold, the point where LVM starts refusing new thin volumes, so snapshot-mode vzdump of containers on ${host} fails ('Cannot create new thin volume, free space in thin pool pve/data reached threshold', 2026-11-29 on pve5) while running guests are unaffected. It fires only when both hold, so a pool over 80% whose volume group can still extend it stays quiet until 'Thin pool filling — ${host}' at 85%. First diagnostic: `lvs pve/data; vgs pve` on ${host}. Relief: fstrim guests (`pct fstrim`, `qm guest cmd <vmid> fstrim`), delete snapshots, or move a disk off ${host}."
+        },
       ]
     ]),
   )
