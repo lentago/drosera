@@ -34,6 +34,39 @@ loki.source.api "firewalla" {
   forward_to = [loki.write.cloud.receiver]
 }
 
+// Syslog from the Synology SRM mesh primary (Office-AP, 192.168.139.4): SRM's
+// Log Center → "Send logs to a syslog server", IETF (RFC 5424) over TCP to
+// this LXC on :1514. SRM sends events for both mesh nodes from the primary.
+loki.source.syslog "srm" {
+  listener {
+    address               = "0.0.0.0:1514"
+    protocol              = "tcp"
+    idle_timeout          = "10m"
+    label_structured_data = false
+    labels                = {
+      log_source = "srm_syslog",
+    }
+  }
+  relabel_rules = loki.relabel.srm_syslog.rules
+  forward_to    = [loki.write.cloud.receiver]
+}
+
+loki.relabel "srm_syslog" {
+  forward_to = []
+  rule {
+    source_labels = ["__syslog_message_hostname"]
+    target_label  = "host"
+  }
+  rule {
+    source_labels = ["__syslog_message_app_name"]
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__syslog_message_severity"]
+    target_label  = "level"
+  }
+}
+
 loki.write "cloud" {
   endpoint {
     url = sys.env("GRAFANA_CLOUD_LOGS_URL")
@@ -230,6 +263,25 @@ prometheus.relabel "ha_trim" {
     regex         = "sensor\\..*_(last_notification|last_removed_notification|active_notification_count)|sensor\\.sms_inbox"
     action        = "drop"
   }
+}
+
+// Synology SRM Wi-Fi mesh: Office-AP (RT6600ax, the primary at
+// 192.168.139.4) and Upstairs-AP (WRX560, a satellite on the RT6600ax's WAN
+// port). A satellite has no LAN address, SSH or SNMP of its own, so both are
+// read through the primary's web API by srm-exporter, a host service on this
+// LXC (srm-exporter/README.md). The container reaches it on the LXC's LAN
+// address. 60s, not faster: Grafana Cloud bills >1 sample/min per series (#239).
+prometheus.scrape "srm" {
+  targets = [
+    {
+      __address__ = "192.168.139.20:9811",
+      instance    = "srm-mesh",
+    },
+  ]
+  forward_to      = [prometheus.remote_write.cloud.receiver]
+  scrape_interval = "60s"
+  scrape_timeout  = "30s"
+  job_name        = "srm"
 }
 
 prometheus.remote_write "cloud" {

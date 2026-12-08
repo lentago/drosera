@@ -59,6 +59,10 @@ locals {
       uid  = "firewalla-neptune-nas"
       file = "neptune-nas.json"
     }
+    wifi_mesh = {
+      uid  = "firewalla-wifi-mesh"
+      file = "wifi-mesh.json"
+    }
   }
 
   # Read each dashboard JSON file and rewrite datasource UIDs in one pass.

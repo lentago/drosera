@@ -10,6 +10,7 @@ services:
       - /etc/alloy/config.alloy
     ports:
       - "3100:3100"   # Loki push receiver (claytonia cr-loki.sh + workstation claude-cost-export)
+      - "1514:1514"   # Syslog (RFC 5424 over TCP) from the Synology SRM mesh primary
       - "12345:12345" # Alloy debug UI (http://<host>:12345)
     volumes:
       # Mount the whole alloy/ dir (not individual files) so a git-driven
