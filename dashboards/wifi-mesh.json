@@ -766,7 +766,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "srm_mesh_port_speed_bytes",
+          "expr": "srm_mesh_port_speed_bytes_per_second",
           "instant": true,
           "format": "table"
         }

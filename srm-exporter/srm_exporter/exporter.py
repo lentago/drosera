@@ -51,7 +51,7 @@ class SRMError(Exception):
 class SRMClient:
     """Minimal SRM web API client holding one login session."""
 
-    def __init__(self, base_url: str, user: str, password: str, timeout: float = 10.0, verify_tls: bool = False):
+    def __init__(self, base_url: str, user: str, password: str, timeout: float = 5.0, verify_tls: bool = False):
         self.base = base_url.rstrip("/") + "/webapi/"
         self.user = user
         self.password = password
@@ -193,13 +193,19 @@ def build_metrics(data: dict, scrape_seconds: float, ok: bool) -> Metrics:
             pl = {"port": p.get("port", ""), **lbl}
             m.add("srm_mesh_port_link_up", "1 if the Ethernet port has link. wp1 is the WAN port.",
                   1 if p.get("has_link") else 0, **pl)
-            m.add("srm_mesh_port_speed_bytes", "Negotiated port speed, bytes/s (0 without link).",
+            m.add("srm_mesh_port_speed_bytes_per_second", "Negotiated port speed, bytes/s (0 without link).",
                   int(p.get("link_speed", 0)) * 125000, **pl)
     return m
 
 
 class Collector:
     """Reads the API at most once per `min_interval` and caches the text."""
+
+    # Alloy's scrape_timeout for job="srm" is 30s; stop reading well before it.
+    # Requests that queued on the lock during a slow collection find the
+    # fresh cache when they get it, so a stall costs one collection, not one
+    # per waiting scrape.
+    DEADLINE = 20.0
 
     def __init__(self, client: SRMClient, min_interval: float = 15.0):
         self.client = client
@@ -216,6 +222,10 @@ class Collector:
             t0 = time.monotonic()
             data, ok = {}, True
             for key, (api, version) in CALLS.items():
+                if time.monotonic() - t0 > self.DEADLINE:
+                    ok = False
+                    LOG.warning("collection deadline passed; skipping %s", api)
+                    continue
                 try:
                     # node_id is ignored by the list calls and selects nothing
                     # on the per-node ones: every call returns all nodes.
@@ -223,7 +233,13 @@ class Collector:
                 except (SRMError, urllib.error.URLError, OSError, ValueError) as e:
                     ok = False
                     LOG.warning("read %s failed: %s", api, e)
-            self._text = build_metrics(data, time.monotonic() - t0, ok).render()
+            try:
+                self._text = build_metrics(data, time.monotonic() - t0, ok).render()
+            except (KeyError, TypeError, ValueError) as e:
+                # An unexpected payload shape is an API failure, not a crash:
+                # keep srm_up so the dashboard says "API READ FAILED".
+                LOG.warning("unexpected SRM payload: %r", e)
+                self._text = build_metrics({}, time.monotonic() - t0, False).render()
             self._last = now
             return self._text
 

@@ -60,8 +60,8 @@ class BuildMetricsTest(unittest.TestCase):
 
     def test_port_speed_in_bytes(self):
         self.assertEqual(sample(self.text, "srm_mesh_port_link_up", node="Upstairs-AP", port="wp1"), 1)
-        self.assertEqual(sample(self.text, "srm_mesh_port_speed_bytes", node="Upstairs-AP", port="wp1"), 125_000_000)
-        self.assertEqual(sample(self.text, "srm_mesh_port_speed_bytes", node="Upstairs-AP", port="lp1"), 0)
+        self.assertEqual(sample(self.text, "srm_mesh_port_speed_bytes_per_second", node="Upstairs-AP", port="wp1"), 125_000_000)
+        self.assertEqual(sample(self.text, "srm_mesh_port_speed_bytes_per_second", node="Upstairs-AP", port="lp1"), 0)
 
     def test_no_serials_exported(self):
         self.assertNotIn("REDACTED", self.text)
@@ -145,6 +145,21 @@ class CollectorTest(unittest.TestCase):
         self.assertEqual(sample(text, "srm_up"), 0)
         self.assertNotIn("srm_mesh_node_cpu_usage_percent", text)
         self.assertEqual(sample(text, "srm_mesh_node_online", node="Office-AP"), 1)
+
+    def test_malformed_payload_is_down_not_500(self):
+        client = exporter.SRMClient(self.url, "monitor", "right")
+        client.call = lambda api, version: {"nodes": [{"name": "x"}]}  # no node_id
+        text = exporter.Collector(client, 0).collect()
+        self.assertEqual(sample(text, "srm_up"), 0)
+
+    def test_deadline_skips_remaining_calls(self):
+        client = exporter.SRMClient(self.url, "monitor", "right")
+        calls = []
+        client.call = lambda api, version: calls.append(api) or {}
+        c = exporter.Collector(client, 0)
+        c.DEADLINE = -1  # already past
+        self.assertEqual(sample(c.collect(), "srm_up"), 0)
+        self.assertEqual(calls, [])
 
     def test_bad_password_is_down_not_crash(self):
         text = exporter.Collector(exporter.SRMClient(self.url, "monitor", "wrong"), 0).collect()

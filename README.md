@@ -390,6 +390,7 @@ dashboards/                    # source of truth for Grafana dashboard JSON
   change-pipeline.json         # Change — Pipeline: merge-to-live per SHA (Actions feed + live events, ADR-0010)
                                #   + collapsed "By repo" row: one Graphviz stage strip per repo (grafana-graphviz-panel)
   github-actions.json          # GitHub — Actions: fleet-wide run history, failures, durations, queue time (Actions feed, #234)
+  wifi-mesh.json               # On-prem — Wi-Fi Mesh: Synology SRM mesh (srm-exporter + srm_syslog, #343)
 terraform/                     # manages Cloud-side resources
   *.tf                         # incl. datasources.tf (solidago-cloudwatch) and
                                 # alerts.tf (site probe + Loki ingest-absence +
@@ -399,6 +400,10 @@ pipeline-producer/             # change-pipeline producer on LXC 105: pipeline.j
   pipeline_producer/           # stdlib Python 3.10 package (read Loki → compute stages → serve + write back)
   systemd/ deploy.sh           # drosera-pipeline.service + idempotent installer
   tests/                       # unit tests against a fake Loki
+srm-exporter/                  # Synology SRM Wi-Fi mesh → Prometheus on LXC 105 :9811 (#343)
+  srm_exporter/                # stdlib Python 3.10 package (SRM web API → metrics)
+  systemd/ deploy.sh           # srm-exporter.service + idempotent installer
+  tests/                       # unit tests against a recorded payload + a fake SRM
 clients/                       # source-neutral client emitters (#131)
   loki_push.py                 # stdlib-only Loki push for serverless functions
   README.md                    # token setup + label discipline
@@ -415,6 +420,7 @@ scripts/
   terraform.yml                # fmt/validate/plan on PR
   loki-event-test.yml          # loki-event + loki_push.py against a mock Loki
   pipeline-producer-tests.yml  # pipeline-producer unit suite on Python 3.10
+  srm-exporter-tests.yml       # srm-exporter unit suite on Python 3.10
 ```
 
 ## First-time setup

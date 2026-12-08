@@ -27,12 +27,29 @@ python3 -c 'import sys; sys.exit(sys.version_info < (3, 10))' ||
 install -d -m 0755 "${DEST}" "${DEST}/srm_exporter"
 install -m 0644 "${SRC}"/srm_exporter/*.py "${DEST}/srm_exporter/"
 
+# systemd EnvironmentFile value: double-quoted, with backslash and double
+# quote escaped, so any password character survives. A newline cannot (checked
+# below, in this shell: an exit inside $(envq ...) would only end the subshell).
+envq() {
+  local v="$1"
+  v=${v//\\/\\\\}
+  v=${v//\"/\\\"}
+  printf '"%s"' "$v"
+}
+
+for v in "${SRM_USER:-}" "${SRM_PASSWORD:-}" "${SRM_URL:-}"; do
+  if [[ "$v" == *$'\n'* ]]; then
+    echo "newline in SRM_USER/SRM_PASSWORD/SRM_URL is not supported" >&2
+    exit 1
+  fi
+done
+
 if [[ -n "${SRM_USER:-}" && -n "${SRM_PASSWORD:-}" ]]; then
   umask 077
   tmp=$(mktemp "${ENV_FILE}.XXXXXX")
   {
-    printf 'SRM_USER=%s\nSRM_PASSWORD=%s\n' "${SRM_USER}" "${SRM_PASSWORD}"
-    if [[ -n "${SRM_URL:-}" ]]; then printf 'SRM_URL=%s\n' "${SRM_URL}"; fi
+    printf 'SRM_USER=%s\nSRM_PASSWORD=%s\n' "$(envq "${SRM_USER}")" "$(envq "${SRM_PASSWORD}")"
+    if [[ -n "${SRM_URL:-}" ]]; then printf 'SRM_URL=%s\n' "$(envq "${SRM_URL}")"; fi
   } >"${tmp}"
   chmod 0600 "${tmp}"
   mv "${tmp}" "${ENV_FILE}"

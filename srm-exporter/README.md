@@ -41,7 +41,7 @@ Every per-node series carries `node` (the SRM node name) and `node_id`.
 | `srm_mesh_node_memory_{total,used,reserved}_bytes` | RAM as SRM counts it |
 | `srm_mesh_radio_channel{band}` | 0 when the radio is idle or absent |
 | `srm_mesh_radio_rate_bytes_per_second{band,direction}` | per-radio throughput |
-| `srm_mesh_port_link_up{port}` / `srm_mesh_port_speed_bytes{port}` | Ethernet links; `wp1` is WAN, `lp1`–`lp4` LAN |
+| `srm_mesh_port_link_up{port}` / `srm_mesh_port_speed_bytes_per_second{port}` | Ethernet links; `wp1` is WAN, `lp1`–`lp4` LAN |
 
 About 70 series in total. Serial numbers are never exported.
 
@@ -87,6 +87,12 @@ The same primary forwards its Log Center to Alloy: SRM **Log Center → Send
 logs to a syslog server**, IETF format over TCP to `192.168.139.20:1514`. Alloy
 (`loki.source.syslog "srm"`) labels the stream `log_source="srm_syslog"` with
 `host`, `app` and `level`, and the dashboard's last row shows it.
+
+The listener is plain TCP with no authentication and is published on every
+interface of LXC 105, so any device on the LAN can write lines into that
+stream, and `host` is taken from the message header unverified. Treat it as
+LAN-grade evidence, like the rest of the on-prem logs. SRM can also send TLS
+syslog; switching to it would need a certificate on the Alloy side.
 
 ## Tests
 

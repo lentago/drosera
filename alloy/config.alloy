@@ -37,6 +37,10 @@ loki.source.api "firewalla" {
 // Syslog from the Synology SRM mesh primary (Office-AP, 192.168.139.4): SRM's
 // Log Center → "Send logs to a syslog server", IETF (RFC 5424) over TCP to
 // this LXC on :1514. SRM sends events for both mesh nodes from the primary.
+// Trust boundary: plain TCP, no authentication, published on every LXC
+// interface, so any LAN device can write log_source="srm_syslog" lines and the
+// `host` label comes from the message header unverified. Read the stream as
+// LAN-grade evidence. SRM can send TLS syslog; adopting it is a follow-up.
 loki.source.syslog "srm" {
   listener {
     address               = "0.0.0.0:1514"
