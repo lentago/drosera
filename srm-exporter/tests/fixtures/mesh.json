@@ -1,0 +1,234 @@
+{
+ "nodes": {
+  "nodes": [
+   {
+    "band": "",
+    "blinking": false,
+    "capability": {
+     "support_custom_topology": true,
+     "support_force_ethernet": true
+    },
+    "connected_devices": 42,
+    "current_rate_rx": 6562,
+    "current_rate_tx": 11608,
+    "custom_topology_mode": "auto_detection",
+    "is_dual_band": false,
+    "is_wireless": true,
+    "led_mode": "normal",
+    "name": "Office-AP",
+    "network_status": "online",
+    "node_id": 0,
+    "node_status": "good",
+    "node_status_msg": "good",
+    "parent_node_id": -1,
+    "signalstrength": -1
+   },
+   {
+    "band": "",
+    "blinking": false,
+    "capability": {
+     "support_custom_topology": true,
+     "support_force_ethernet": true
+    },
+    "connected_devices": 15,
+    "current_rate_rx": 9522,
+    "current_rate_tx": 13959,
+    "custom_topology_mode": "auto_detection",
+    "is_dual_band": true,
+    "is_wireless": false,
+    "led_mode": "normal",
+    "name": "Upstairs-AP",
+    "network_status": "online",
+    "node_id": 1,
+    "node_status": "good",
+    "node_status_msg": "good",
+    "parent_node_id": 0,
+    "signalstrength": -1
+   }
+  ],
+  "total": 2
+ },
+ "info": {
+  "nodes": [
+   {
+    "firmware_ver": "SRM 1.3.1-9346 Update 13",
+    "is_re": false,
+    "model": "RT6600ax",
+    "node_id": 0,
+    "sn": "REDACTED",
+    "unique": "synology_cypress_rt6600ax",
+    "uptime": 1304967
+   },
+   {
+    "firmware_ver": "SRM 1.3.1-9346 Update 13",
+    "is_re": true,
+    "model": "WRX560",
+    "node_id": 1,
+    "sn": "REDACTED",
+    "unique": "synology_hawkeye_wrx560",
+    "uptime": 1304967
+   }
+  ],
+  "total": 2
+ },
+ "util": {
+  "nodes": [
+   {
+    "cpu_usage": 9,
+    "mem_reserved": 229339136,
+    "mem_total": 1073741824,
+    "mem_used": 414289920,
+    "node_id": 0
+   },
+   {
+    "cpu_usage": 5,
+    "mem_reserved": 94674944,
+    "mem_total": 536870912,
+    "mem_used": 305827840,
+    "node_id": 1
+   }
+  ],
+  "total": 2
+ },
+ "radios": {
+  "nodes": [
+   {
+    "node_id": 0,
+    "parent_node_id": -1,
+    "uplink": {
+     "is_ethernet_connected": false,
+     "wireless_uplinks": []
+    },
+    "wifi_radios": [
+     {
+      "band": "2.4G",
+      "current_channel": 11,
+      "current_frame_rate_rx": 14,
+      "current_frame_rate_tx": 49,
+      "current_rate_rx": 7069,
+      "current_rate_tx": 60836
+     },
+     {
+      "band": "5G-1",
+      "current_channel": 157,
+      "current_frame_rate_rx": 4,
+      "current_frame_rate_tx": 45,
+      "current_rate_rx": 1990,
+      "current_rate_tx": 50699
+     },
+     {
+      "band": "5G-2",
+      "current_channel": 48,
+      "current_frame_rate_rx": 104,
+      "current_frame_rate_tx": 106,
+      "current_rate_rx": 103584,
+      "current_rate_tx": 27643
+     }
+    ]
+   },
+   {
+    "node_id": 1,
+    "parent_node_id": 0,
+    "uplink": {
+     "is_ethernet_connected": true,
+     "wireless_uplinks": []
+    },
+    "wifi_radios": [
+     {
+      "band": "2.4G",
+      "current_channel": 11,
+      "current_frame_rate_rx": 7,
+      "current_frame_rate_tx": 21,
+      "current_rate_rx": 3604,
+      "current_rate_tx": 87672
+     },
+     {
+      "band": "5G-1",
+      "current_channel": 157,
+      "current_frame_rate_rx": 21,
+      "current_frame_rate_tx": 60,
+      "current_rate_rx": 9290,
+      "current_rate_tx": 83658
+     },
+     {
+      "band": "5G-2",
+      "current_channel": 0,
+      "current_frame_rate_rx": 21,
+      "current_frame_rate_tx": 60,
+      "current_rate_rx": 9290,
+      "current_rate_tx": 83658
+     }
+    ]
+   }
+  ],
+  "total": 2
+ },
+ "ports": {
+  "nodes": [
+   {
+    "eth_port_info": [
+     {
+      "has_link": true,
+      "link_speed": 1000,
+      "port": "wp1"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp1"
+     },
+     {
+      "has_link": true,
+      "link_speed": 1000,
+      "port": "lp2"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp3"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp4"
+     }
+    ],
+    "name": "Office-AP",
+    "node_id": 0,
+    "unique": "synology_cypress_rt6600ax"
+   },
+   {
+    "eth_port_info": [
+     {
+      "has_link": true,
+      "link_speed": 1000,
+      "port": "wp1"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp1"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp2"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp3"
+     },
+     {
+      "has_link": false,
+      "link_speed": 0,
+      "port": "lp4"
+     }
+    ],
+    "name": "Upstairs-AP",
+    "node_id": 1,
+    "unique": "synology_hawkeye_wrx560"
+   }
+  ]
+ }
+}

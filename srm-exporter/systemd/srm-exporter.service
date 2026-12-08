@@ -1,0 +1,25 @@
+[Unit]
+Description=Prometheus exporter for the Synology SRM Wi-Fi mesh (RT6600ax + WRX560)
+Documentation=https://github.com/lentago/drosera/blob/main/srm-exporter/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# SRM_USER / SRM_PASSWORD (and optionally SRM_URL), 0600 root, written by
+# deploy.sh. Never in git.
+EnvironmentFile=/etc/default/srm-exporter
+DynamicUser=yes
+WorkingDirectory=/opt/srm-exporter
+ExecStart=/usr/bin/python3 -m srm_exporter --listen 0.0.0.0:9811
+Restart=always
+RestartSec=10
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
