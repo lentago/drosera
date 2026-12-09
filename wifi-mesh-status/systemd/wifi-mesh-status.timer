@@ -1,0 +1,13 @@
+[Unit]
+Description=Publish the Wi-Fi mesh status file every 5 minutes
+Documentation=https://github.com/lentago/drosera/blob/main/wifi-mesh-status/README.md
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+AccuracySec=30s
+Persistent=true
+Unit=wifi-mesh-status.service
+
+[Install]
+WantedBy=timers.target
