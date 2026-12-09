@@ -106,6 +106,6 @@ tail -f /var/log/alloy-gitops.log
 systemctl stop alloy-gitops.timer
 ```
 
-Reach the LXC from the workstation: `ssh -J root@pve.local root@pve5 …` then
-`pct exec 105 -- bash`, or `ssh root@pve.local 'ssh pve5 "pct exec 105 -- bash -s"'`
-(stdin pipes through the whole chain).
+Reach the LXC from the workstation: `ssh root@192.168.139.230 …` then
+`pct exec 105 -- bash`, or `ssh root@192.168.139.230 "pct exec 105 -- bash -s"`
+(stdin pipes through to the container).

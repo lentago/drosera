@@ -8,7 +8,7 @@
 //     workstation claude-cost-export timer (job="claude_local"). The
 //     Firewalla's Zeek/ACL and device_inventory streams push direct (#243).
 //   - Native blackbox prober replaces blackbox-exporter (ICMP + HTTP_2xx).
-//   - Scrapes node_exporter on pve/pve2 and Home Assistant's /api/prometheus.
+//   - Scrapes Home Assistant's /api/prometheus (node_exporter is host-local push).
 //   - Forwards everything to Grafana Cloud Mimir / Loki via remote_write.
 //
 // Secrets are read from environment variables loaded by docker-compose from
@@ -102,16 +102,6 @@ prometheus.exporter.blackbox "default" {
     module  = "icmp"
   }
   target {
-    name    = "pve"
-    address = "192.168.139.8"
-    module  = "icmp"
-  }
-  target {
-    name    = "pve2"
-    address = "192.168.139.7"
-    module  = "icmp"
-  }
-  target {
     name    = "pve3"
     address = "192.168.139.55"
     module  = "icmp"
@@ -187,7 +177,7 @@ prometheus.scrape "blackbox" {
 }
 
 // node_exporter metrics are no longer pulled from here. Every host (neptune +
-// pve/pve2/pve3/pve4/pve5) now runs a host-local Alloy agent that scrapes its
+// pve3/pve4/pve5) now runs a host-local Alloy agent that scrapes its
 // own node_exporter and remote_writes to Mimir at 60s (job="node",
 // instance=<host>) — see scripts/deploy-alloy.sh and README § "central pull
 // vs. host-local push". To add a new host: run deploy-alloy.sh on it. To

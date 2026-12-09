@@ -55,7 +55,7 @@ stale on its own `generated_at` instead of publishing a guess.
 
 ## Deploy
 
-On pve4, from a checkout of this repo (`ssh root@pve.local ssh pve4`):
+On pve4, from a checkout of this repo (`ssh root@192.168.139.210`):
 
 ```bash
 git pull --ff-only && wifi-mesh-status/deploy.sh
