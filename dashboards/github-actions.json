@@ -96,7 +96,7 @@
       "id": 7,
       "type": "timeseries",
       "title": "Failed checks over time, by repo",
-      "description": "Jobs (what GitHub shows as a check) that completed with conclusion failure or timed_out, one bar per interval (at least 1h) stacked by repo. Cancelled, skipped, neutral and action_required do not count. A re-run attempt is a new job, so a check that fails twice counts twice. Jobs are stamped at completed_at, so a failure lands in the interval it finished in. Each bar covers the window that ends at its right edge, so the bars run up to the last full hour. Approval holds are excluded: jobs whose job_name starts with agent-pr-gate are left out, because the gate fails closed until a person approves a runner-App PR head, so a failure there marks a wait, not a broken build. The Claytonia dashboard's Open agent PRs panel shows that queue.",
+      "description": "Jobs (what GitHub shows as a check) that completed with conclusion failure or timed_out, one bar per interval (at least 1h) stacked by repo. Cancelled, skipped, neutral and action_required do not count. A re-run attempt is a new job, so a check that fails twice counts twice. Jobs are stamped at completed_at, so a failure lands in the interval it finished in. Each bar covers the window that ends at its right edge, so the bars run up to the last full hour. Approval holds are excluded: every job whose job_name starts with agent-pr-gate is left out, whatever the cause of its failure. The gate fails closed until a person approves a runner-App PR head, so nearly all of its failures mark a wait, not a broken build; a fault in the gate itself is not counted here either. The Claytonia dashboard's Open agent PRs panel shows that queue.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -159,7 +159,7 @@
       "id": 8,
       "type": "bargauge",
       "title": "Most-failed checks (top 15, dashboard range)",
-      "description": "The 15 repo / job_name pairs with the most failed jobs (conclusion failure or timed_out) over the dashboard's time range. A re-run attempt counts again. Approval holds are excluded: jobs whose job_name starts with agent-pr-gate are left out, because the gate fails closed until a person approves a runner-App PR head, so a failure there marks a wait, not a broken build. The Claytonia dashboard's Open agent PRs panel shows that queue.",
+      "description": "The 15 repo / job_name pairs with the most failed jobs (conclusion failure or timed_out) over the dashboard's time range. A re-run attempt counts again. Approval holds are excluded: every job whose job_name starts with agent-pr-gate is left out, whatever the cause of its failure. The gate fails closed until a person approves a runner-App PR head, so nearly all of its failures mark a wait, not a broken build; a fault in the gate itself is not counted here either. The Claytonia dashboard's Open agent PRs panel shows that queue.",
       "gridPos": {
         "x": 12,
         "y": 0,
