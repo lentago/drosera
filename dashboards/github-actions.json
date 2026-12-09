@@ -112,7 +112,7 @@
         "defaults": {
           "unit": "short",
           "decimals": 0,
-          "noValue": "no failed checks",
+          "noValue": "no data",
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 80,
@@ -173,7 +173,7 @@
         "defaults": {
           "unit": "short",
           "decimals": 0,
-          "noValue": "no failed checks",
+          "noValue": "no data",
           "min": 0,
           "color": {
             "mode": "fixed",
