@@ -1,6 +1,6 @@
 [
   {
-    "name": "Failed checks per day, by repo",
+    "name": "Failed checks over time, by repo",
     "expr": "dashboards/github-actions.json#7/A",
     "expected": [
       {
