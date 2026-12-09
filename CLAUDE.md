@@ -75,7 +75,7 @@ claude-cost-export/         # local-session cost exporter + session_running hear
 
 ## node_exporter
 
-Runs as **systemd on Proxmox hosts**, not in Docker (`/proc`, `/sys`, ZFS). Deploy with `scripts/deploy-node-exporter.sh`. Alloy scrapes `192.168.139.8:9100` and `192.168.139.7:9100` by default — update [`alloy/config.alloy`](alloy/config.alloy) if your IPs differ.
+Runs as **systemd on Proxmox hosts**, not in Docker (`/proc`, `/sys`, ZFS). Deploy with `scripts/deploy-node-exporter.sh`. Every host (neptune, pve3, pve4, pve5) pushes its own node_exporter metrics through a host-local Alloy; the central Alloy scrapes no node_exporter (see below). pve and pve2 (the Intel NUCs) were retired from the cluster and from monitoring on 2026-12-09.
 
 ## Collection model: central pull vs. host-local push
 
@@ -84,7 +84,7 @@ Two ways node_exporter metrics reach Mimir, both with identical labels (`job="no
 - **Central pull** — the LXC 105 Alloy scrapes the host's `:9100` (a target in `prometheus.scrape "node"`).
 - **Host-local push** (the standardized model) — the host runs its own Alloy that scrapes `localhost:9100` and `remote_write`s at 60s (not faster — Grafana Cloud bills >1 data point/min per series as extra series, #239). Deploy with `scripts/deploy-alloy.sh <instance>`; the host config is embedded in that script and secrets live in a `0600 /etc/default/alloy` (never git).
 
-**Never both for one host** — that double-counts series. Moving a host to push ⇒ delete it from the central `prometheus.scrape "node"` block. Rollout target: neptune + all five Proxmox nodes on push; HAOS stays on the central HA `/api/prometheus` scrape (locked appliance, no system Alloy). All six (neptune + pve…pve5) are on push; the central `prometheus.scrape "node"` block is gone.
+**Never both for one host** — that double-counts series. Moving a host to push ⇒ delete it from the central `prometheus.scrape "node"` block. Rollout target: neptune + all three Proxmox nodes on push; HAOS stays on the central HA `/api/prometheus` scrape (locked appliance, no system Alloy). All four (neptune, pve3, pve4, pve5) are on push; the central `prometheus.scrape "node"` block is gone.
 
 ## Metrics / probes (Alloy)
 
@@ -100,7 +100,7 @@ Metric panels use `count_over_time`, `rate`, `sum_over_time` (with `unwrap` wher
 
 ## Office display (kiosk)
 
-Self-hosted anonymous Viewer URLs **no longer apply**. Use **public dashboard sharing** for `firewalla-office-display` (see README § “Office display”). The dashboard mixes Mimir + Loki panels. Prometheus queries use the **friendly label scheme Alloy publishes** — `instance="pve"` / `"pve2"` for `node_exporter`, and `job="integrations/blackbox/<target_name>"` (e.g. `firewalla`, `pve`, `pve2`, `neptune`, `ap-office`, `homeassistant-icmp`, `homeassistant-http`, `alloy`, `grafana-cloud`) for blackbox probes. The target IP/URL lives in the Alloy config, not in the dashboard query — if a target moves, edit `alloy/config.alloy` (no dashboard change needed). If the target is renamed, update the dashboard's job-label match.
+Self-hosted anonymous Viewer URLs **no longer apply**. Use **public dashboard sharing** for `firewalla-office-display` (see README § “Office display”). The dashboard mixes Mimir + Loki panels. Prometheus queries use the **friendly label scheme Alloy publishes** — `instance="pve3"` / `"pve4"` / `"pve5"` / `"neptune"` for `node_exporter`, and `job="integrations/blackbox/<target_name>"` (e.g. `firewalla`, `pve3`, `pve4`, `pve5`, `neptune`, `ap-office`, `homeassistant-icmp`, `homeassistant-http`, `alloy`, `grafana-cloud`) for blackbox probes. The target IP/URL lives in the Alloy config, not in the dashboard query — if a target moves, edit `alloy/config.alloy` (no dashboard change needed). If the target is renamed, update the dashboard's job-label match.
 
 Playlist URLs on self-hosted Grafana are obsolete; use Cloud playlists or a single public dashboard URL.
 

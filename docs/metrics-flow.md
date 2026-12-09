@@ -8,9 +8,9 @@ from the pull-model era.
 
 ```mermaid
 flowchart LR
-  subgraph hosts["On-prem hosts (×6)"]
+  subgraph hosts["On-prem hosts (×4)"]
     direction TB
-    names["neptune · pve · pve2<br/>pve3 · pve4 · pve5"]
+    names["neptune<br/>pve3 · pve4 · pve5"]
     ne["node_exporter :9100"]
     agent["Alloy agent<br/>scrapes localhost, 60s"]
     ne --> agent
@@ -107,7 +107,7 @@ read Mimir + Loki. The public **Office Display** is a shared dashboard.
 
 | Source | job | key labels |
 |---|---|---|
-| Host node_exporter (push) | `node` | `instance` ∈ {neptune, pve, pve2, pve3, pve4, pve5} |
+| Host node_exporter (push) | `node` | `instance` ∈ {neptune, pve3, pve4, pve5} |
 | Blackbox probe | `integrations/blackbox/<target>` | — |
 | Home Assistant | `homeassistant` | `entity`, `friendly_name`, `domain` |
 | Host journald (Loki) | `systemd-journal` | `host`, `level`, `unit` (services only), `cluster="lentago-lab"` |

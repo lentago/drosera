@@ -964,8 +964,6 @@ locals {
   # (the NAS) is CRITICAL too; the rest are warning. The address is carried only
   # to put a concrete "ping this IP" first step in the summary.
   onprem_reachability_hosts = [
-    { host = "pve", address = "192.168.139.8", severity = "warning" },
-    { host = "pve2", address = "192.168.139.7", severity = "warning" },
     { host = "pve3", address = "192.168.139.55", severity = "critical" },
     { host = "pve4", address = "192.168.139.210", severity = "warning" },
     { host = "pve5", address = "192.168.139.230", severity = "warning" },
@@ -973,12 +971,12 @@ locals {
     { host = "firewalla", address = "192.168.139.1", severity = "warning" },
   ]
 
-  # Rule (c) — inside-out node_exporter push. ONLY the six hosts that run a
-  # host-local Alloy (neptune + the five Proxmox nodes) emit up{job="node",
+  # Rule (c) — inside-out node_exporter push. ONLY the four hosts that run a
+  # host-local Alloy (neptune + the three Proxmox nodes) emit up{job="node",
   # instance=<host>}; firewalla and ap-office run no Alloy and so are absent here
   # by design — an absent_over_time rule on a series that never exists would fire
   # forever.
-  onprem_node_hosts = ["pve", "pve2", "pve3", "pve4", "pve5", "neptune"]
+  onprem_node_hosts = ["pve3", "pve4", "pve5", "neptune"]
 
   # Storage rules (2026-10-25 guest storage audit): every guest disk sits on
   # its node's single-SSD lvmthin pool, overprovisioned 123% (pve4) and 157%
@@ -987,7 +985,7 @@ locals {
   # scripts/deploy-node-exporter.sh installs; kalmia's pve_host role sets
   # autoextend at 80%, so data above 85% for 15m means autoextend failed or the
   # VG is spent. Root fs covers `local`, which once held a VM disk.
-  onprem_pve_hosts = ["pve", "pve2", "pve3", "pve4", "pve5"]
+  onprem_pve_hosts = ["pve3", "pve4", "pve5"]
 
   # All three rule kinds share one flat schema (key/name/expr/from_seconds/
   # evaluator_type/threshold/for/no_data_state/severity/repeat_interval/summary)

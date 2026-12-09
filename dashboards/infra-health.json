@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Fleet health at a glance: per-host scoreboard, node_exporter reachability (all 6 nodes), latency/HTTP probes, and per-host drill-down rows.",
+  "description": "Fleet health at a glance: per-host scoreboard, node_exporter reachability (all 4 nodes: neptune, pve3, pve4, pve5), latency/HTTP probes, and per-host drill-down rows.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -59,7 +59,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "Every node_exporter host in one glance. Cells color by severity. Up is from up{job=node} so all 6 nodes (incl. pve3/4/5) are covered.",
+      "description": "Every node_exporter host in one glance. Cells color by severity. Up is from up{job=node} so all 4 nodes (neptune, pve3, pve4, pve5) are covered.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -477,13 +477,13 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "node_exporter scrape heartbeat across all cluster nodes + NAS. Green only when all 6 are up.",
+      "description": "node_exporter scrape heartbeat across all cluster nodes + NAS. Green only when all 4 are up.",
       "fieldConfig": {
         "defaults": {
           "color": {
             "mode": "thresholds"
           },
-          "max": 6,
+          "max": 4,
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -492,11 +492,11 @@
               },
               {
                 "color": "yellow",
-                "value": 6
+                "value": 4
               },
               {
                 "color": "green",
-                "value": 6
+                "value": 4
               }
             ]
           },
@@ -533,7 +533,7 @@
           "refId": "A"
         }
       ],
-      "title": "Nodes Up (of 6)",
+      "title": "Nodes Up (of 4)",
       "type": "stat"
     },
     {
@@ -541,7 +541,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "All 6 nodes incl. pve3/pve4/pve5 — derived from up{job=node}, so no host is invisible.",
+      "description": "All 4 nodes (neptune, pve3, pve4, pve5) — derived from up{job=node}, so no host is invisible.",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -764,7 +764,7 @@
       },
       "targets": [
         {
-          "expr": "label_replace(probe_duration_seconds{job=~\"integrations/blackbox/(firewalla|ap-office|pve|pve2|neptune|homeassistant-icmp)\"}, \"target\", \"$1\", \"job\", \"integrations/blackbox/(.*)\") * 1000",
+          "expr": "label_replace(probe_duration_seconds{job=~\"integrations/blackbox/(firewalla|ap-office|neptune|homeassistant-icmp)\"}, \"target\", \"$1\", \"job\", \"integrations/blackbox/(.*)\") * 1000",
           "legendFormat": "{{target}}",
           "refId": "A"
         }

@@ -22,7 +22,7 @@ set -euo pipefail
 #
 # Instance label (arg 1, or $ALLOY_INSTANCE; defaults to `hostname -s`):
 #   the value used for the instance="" label — must match the name this host
-#   already uses in the central scrape (e.g. neptune, pve, pve2, pve3, pve5).
+#   already uses in the central scrape (e.g. neptune, pve3, pve4, pve5).
 #
 # Usage (run as root, or as a sudo-capable user):
 #   source .envrc   # exports GRAFANA_CLOUD_METRICS_*

@@ -16,13 +16,13 @@ set -euo pipefail
 #
 # Usage (from the drosera clone, on the commit you mean to roll out):
 #   scripts/push-alloy-config.sh <host>
-# <host> is exactly one of: pve pve2 pve3 pve4 pve5 neptune.
-#   PVE nodes are reached as `ssh root@pve.local [ssh <node>]`;
+# <host> is exactly one of: pve3 pve4 pve5 neptune.
+#   PVE nodes are reached directly as root by IP (no jump host);
 #   neptune as `ssh cpitzi@neptune.local` + sudo (no root login there).
 #
 #   PUSH_ALLOY_CONFIG_PRINT=1  print the extracted config and exit (tests).
 
-HOSTS="pve pve2 pve3 pve4 pve5 neptune"
+HOSTS="pve3 pve4 pve5 neptune"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="${HERE}/deploy-alloy.sh"
 
@@ -47,10 +47,13 @@ CONFIG="$(extract_config)"
 
 # Transport: run a command on the target, stdin passed through.
 case "${HOST}" in
-  pve)     run() { ssh -o BatchMode=yes root@pve.local "$@"; }; SUDO="none" ;;
-  neptune) run() { ssh -o BatchMode=yes cpitzi@neptune.local "$@"; }; SUDO="sudo" ;;
-  *)       run() { ssh -o BatchMode=yes root@pve.local ssh -o BatchMode=yes "${HOST}" "$@"; }; SUDO="none" ;;
+  pve3)    TARGET="root@192.168.139.55";  SUDO="none" ;;
+  pve4)    TARGET="root@192.168.139.210"; SUDO="none" ;;
+  pve5)    TARGET="root@192.168.139.230"; SUDO="none" ;;
+  neptune) TARGET="cpitzi@neptune.local"; SUDO="sudo" ;;
+  *)       echo "no transport for '${HOST}'" >&2; exit 2 ;;
 esac
+run() { ssh -o BatchMode=yes "${TARGET}" "$@"; }
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REMOTE="$(cat <<'R'
@@ -85,7 +88,7 @@ R
 )"
 
 # The config rides inside the script on stdin (`bash -s`), so the remote
-# command line is just two plain words and survives the pve -> node hop.
+# command line is just two plain words.
 case "${CONFIG}" in *ALLOY_PUSH_EOF*) echo "config contains the heredoc delimiter" >&2; exit 1 ;; esac
 PAYLOAD="${REMOTE%%@@CONFIG@@*}${CONFIG}${REMOTE#*@@CONFIG@@}"
 

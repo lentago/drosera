@@ -38,7 +38,7 @@
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 4,
+        "w": 6,
         "h": 2
       },
       "datasource": {
@@ -117,9 +117,9 @@
       "type": "stat",
       "title": "RT6600ax",
       "gridPos": {
-        "x": 4,
+        "x": 6,
         "y": 0,
-        "w": 4,
+        "w": 6,
         "h": 2
       },
       "datasource": {
@@ -194,175 +194,13 @@
       }
     },
     {
-      "id": 14,
-      "type": "stat",
-      "title": "pve",
-      "gridPos": {
-        "x": 8,
-        "y": 0,
-        "w": 4,
-        "h": 2
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "probe_success{job=\"integrations/blackbox/pve\"}",
-          "legendFormat": "pve",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "#ef4444",
-                  "index": 0
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "#34d399",
-                  "index": 1
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "#374151"
-              },
-              {
-                "value": 0,
-                "color": "#ef4444"
-              },
-              {
-                "value": 1,
-                "color": "#34d399"
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "unit": "short",
-          "noValue": "\u2014"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center"
-      }
-    },
-    {
-      "id": 15,
-      "type": "stat",
-      "title": "pve2",
-      "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 4,
-        "h": 2
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "probe_success{job=\"integrations/blackbox/pve2\"}",
-          "legendFormat": "pve2",
-          "instant": true
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
-            {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "DOWN",
-                  "color": "#ef4444",
-                  "index": 0
-                },
-                "1": {
-                  "text": "UP",
-                  "color": "#34d399",
-                  "index": 1
-                }
-              }
-            }
-          ],
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "#374151"
-              },
-              {
-                "value": 0,
-                "color": "#ef4444"
-              },
-              {
-                "value": 1,
-                "color": "#34d399"
-              }
-            ]
-          },
-          "color": {
-            "mode": "thresholds"
-          },
-          "unit": "short",
-          "noValue": "\u2014"
-        },
-        "overrides": []
-      },
-      "options": {
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        },
-        "orientation": "auto",
-        "textMode": "value",
-        "colorMode": "background",
-        "graphMode": "none",
-        "justifyMode": "center"
-      }
-    },
-    {
       "id": 16,
       "type": "stat",
       "title": "NAS",
       "gridPos": {
-        "x": 16,
+        "x": 12,
         "y": 0,
-        "w": 4,
+        "w": 6,
         "h": 2
       },
       "datasource": {
@@ -441,9 +279,9 @@
       "type": "stat",
       "title": "HA (ping)",
       "gridPos": {
-        "x": 20,
+        "x": 18,
         "y": 0,
-        "w": 4,
+        "w": 6,
         "h": 2
       },
       "datasource": {
@@ -764,7 +602,7 @@
       "id": 23,
       "type": "stat",
       "title": "Network Health",
-      "description": "Fleet availability: node_exporter up across all 6 Proxmox/NAS hosts (pve, pve2, pve3, pve4, pve5, neptune) plus blackbox probes for the non-node infra endpoints (firewalla, ap-office, homeassistant). Nodes use up{job=\"node\"} rather than their blackbox probes to avoid double-counting.",
+      "description": "Fleet availability: node_exporter up across all 4 Proxmox/NAS hosts (pve3, pve4, pve5, neptune) plus blackbox probes for the non-node infra endpoints (firewalla, ap-office, homeassistant). Nodes use up{job=\"node\"} rather than their blackbox probes to avoid double-counting.",
       "gridPos": {
         "x": 12,
         "y": 2,
@@ -963,7 +801,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "probe_duration_seconds{job=~\"integrations/blackbox/(firewalla|ap-office|pve|pve2|neptune|homeassistant-icmp)\"} * 1000",
+          "expr": "probe_duration_seconds{job=~\"integrations/blackbox/(firewalla|ap-office|neptune|homeassistant-icmp)\"} * 1000",
           "legendFormat": "{{ job }}"
         }
       ],

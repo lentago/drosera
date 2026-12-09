@@ -54,7 +54,7 @@ proves it.
 | **Serialized apply via concurrency group** | The `apply` job's `concurrency: { group: terraform-apply, cancel-in-progress: false }` in [`terraform.yml`](.github/workflows/terraform.yml) — two quick merges queue instead of racing on the same Terraform state. |
 | **Reusable CI shared across the fleet** | [`docs-check.yml`](.github/workflows/docs-check.yml), [`shellcheck.yml`](.github/workflows/shellcheck.yml) and [`claude.yml`](.github/workflows/claude.yml) are thin wrappers over `uses: lentago/shared-workflows/...@v1.2.3` — one definition maintained centrally, consumed by every repo at an immutable semver tag (shared-workflows ADR-0005). |
 | **Branch protection as a ruleset, not ad-hoc settings** | `main` requires the named checks `gate`, `shellcheck / shellcheck`, and `docs-check / docs-check` and allows squash merges only — enforced at the platform level, so merge is gated on CI, not convention. |
-| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 71 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
+| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 57 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
 | **Cross-repo contract discipline** | The [Loki output contract](#loki-output-contract) and [Solidago (AWS) contract](#solidago-aws-contract) sections name exactly which repo owns which label, field, and IAM role — explicit written boundaries instead of drift. |
 
 ## 🛠️ Make a change yourself
@@ -110,7 +110,7 @@ those directly to Grafana Cloud Loki. **Full rendered diagram, paths, and
 label conventions: [docs/metrics-flow.md](docs/metrics-flow.md).**
 
 ```
-  HOSTS ×6 (neptune, pve, pve2, pve3, pve4, pve5)
+  HOSTS ×4 (neptune, pve3, pve4, pve5)
     each: node_exporter:9100 → local Alloy ── remote_write 60s ─┐
                                                                 ├─▶ Grafana Cloud
   CENTRAL ALLOY (LXC 105)                                       │    (lentago)
@@ -189,7 +189,7 @@ look for `device_inventory` gaps (below) and for the metrics pipeline.
 ## Alerting
 
 Terraform provisions the stack's alerting end to end —
-[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **71 rules** across nine
+[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **57 rules** across nine
 rule groups (eight in `alerts.tf`) in the `Lentago` folder, plus the stack's first contact point. See
 [docs/adr/0001-grafana-native-alerting-for-site-probes.md](docs/adr/0001-grafana-native-alerting-for-site-probes.md)
 for why this lives in Grafana instead of AWS, and
@@ -572,7 +572,7 @@ Bare-metal node_exporter on each host is the metric source. Run
 `scripts/deploy-node-exporter.sh` against any new host you add. How those
 metrics reach Grafana Cloud depends on the collection model below.
 
-On hosts with lvm2 (the five Proxmox nodes) the script also installs
+On hosts with lvm2 (the three Proxmox nodes) the script also installs
 `lvm-thin-textfile`, a one-minute root timer that writes `lvm_thin_pool_*`
 and `lvm_vg_free_bytes` into node_exporter's textfile directory. The thin pool
 and root filesystem rules in the "On-prem availability" group read them. Re-run
@@ -596,7 +596,7 @@ supports both side by side with identical labels (`job="node"`,
   ```bash
   source .envrc                     # exports GRAFANA_CLOUD_METRICS_*
   # on the target host (root, or via sudo):
-  ./deploy-alloy.sh <instance-label>   # e.g. neptune, pve, pve3
+  ./deploy-alloy.sh <instance-label>   # e.g. neptune, pve3
   ```
 
   The script installs Alloy from the Grafana apt repo, writes
@@ -605,7 +605,7 @@ supports both side by side with identical labels (`job="node"`,
 
 To roll out a config change alone (a relabel rule, say) without handling the
 push token, run `scripts/push-alloy-config.sh <host>` from this clone, for one
-of `pve pve2 pve3 pve4 pve5 neptune`. It takes the config out of
+of `pve3 pve4 pve5 neptune`. It takes the config out of
 `deploy-alloy.sh`, checks it with `alloy fmt`, backs up
 `/etc/alloy/config.alloy` to `config.alloy.pre<timestamp>`, installs it, restarts
 Alloy and checks it is active with no error-level journal lines; on failure it
@@ -613,7 +613,7 @@ restores the backup. It never touches `/etc/default/alloy` (#330).
 
 **Don't run both for the same host** — that double-counts series. When you move
 a host to push, delete it from the central `prometheus.scrape "node"` block.
-The rollout target is neptune + all five Proxmox nodes on push; HAOS stays on
+The rollout target is neptune + all three Proxmox nodes on push; HAOS stays on
 the central HA `/api/prometheus` scrape (it can't run a system Alloy).
 
 ### Fleet reasoning stream (worker transcripts)
