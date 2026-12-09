@@ -589,7 +589,8 @@ root timer that parses `corosync-quorumtool -s` into `corosync_quorum_*`
 drops when `corosync-qnetd` on neptune stops. The "On-prem availability" group
 reads these in **Cluster QDevice vote missing** (any node below 2 for 10m),
 **Cluster not quorate** (any node for 2m) and **Quorum metrics silent — <host>**
-(the file is absent or older than 10m while the host still pushes `up`).
+(the file absent for a 10m window or over 10m old while the host still pushes `up`,
+held for 10m, so about 20m after the collector stops).
 `scripts/tests/corosync-quorum-test.sh` runs the parser against fixture output.
 
 ### Collection models: central pull vs. host-local push

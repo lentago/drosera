@@ -1002,7 +1002,8 @@ locals {
   # quiet. That rule is ANDed with present_over_time(up) so it stays quiet when
   # the whole host is gone ("Host metrics silent" owns that case), and it also
   # fires when the file is older than 10m: node_exporter keeps serving a stale
-  # textfile forever if the timer stops.
+  # textfile forever if the timer stops. Either branch needs ~10m to become true
+  # and then holds for `for = 10m`, so a stopped collector pages after ~20m.
   #
   # The keys start with "votequorum-" so they sort after every existing key:
   # the group below iterates a map, i.e. in key order, and rules in a group are
@@ -1180,7 +1181,7 @@ locals {
         no_data_state   = "OK" # empty == collector fresh, or host gone (owned by 'Host metrics silent')
         severity        = "warning"
         repeat_interval = "4h"
-        summary         = "${host} still pushes node metrics, but its corosync quorum metrics have been missing, or its corosync.prom textfile older than 10m, for 10m. While this fires, 'Cluster QDevice vote missing' and 'Cluster not quorate' can't see ${host}. First diagnostic: `systemctl status corosync-quorum-textfile.timer corosync-quorum-textfile.service` and `cat /var/lib/node_exporter/textfile/corosync.prom` on ${host}. If the timer is missing, re-run scripts/deploy-node-exporter.sh there."
+        summary         = "${host} still pushes node metrics, but its corosync quorum metrics have been missing for a whole 10m window, or its corosync.prom textfile has been over 10m old, and that has held for a further 10m (so about 20m after the collector stopped). While this fires, 'Cluster QDevice vote missing' and 'Cluster not quorate' can't see ${host}. First diagnostic: `systemctl status corosync-quorum-textfile.timer corosync-quorum-textfile.service` and `cat /var/lib/node_exporter/textfile/corosync.prom` on ${host}. If the timer is missing, re-run scripts/deploy-node-exporter.sh there."
       }
     ],
   )
