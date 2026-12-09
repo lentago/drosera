@@ -47,6 +47,7 @@ terraform/*.tf              # Grafana Cloud resources (folder, dashboards, …)
 scripts/deploy-node-exporter.sh
 scripts/inventory-cloud.sh  # optional snapshot of Cloud API (needs GRAFANA_* env)
 srm-exporter/               # Synology SRM Wi-Fi mesh → Prometheus (systemd on LXC 105, :9811)
+wifi-mesh-status/           # srm-exporter /metrics → pub.lan/status/wifi-mesh.json (timer on pve4, #347)
 claude-cost-export/         # local-session cost exporter + session_running heartbeat
                             # (feeds the Claytonia — Runner Fleet dashboard; rehomed
                             # from workstation-bootstrap when that repo was archived)

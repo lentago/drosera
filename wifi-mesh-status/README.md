@@ -38,15 +38,19 @@ listed.
 | `nodes[].name` | SRM node name |
 | `nodes[].up` | `srm_mesh_node_online == 1` |
 | `nodes[].backhaul` | `none` for the primary, else `wired` or `wireless` |
-| `nodes[].backhaul_quality` | `none` (primary), `good`, `degraded` (SRM `node_status` not good) or `down` (node offline) |
+| `nodes[].backhaul_quality` | `down` for any offline node (primary included), else `none` (primary), `good` or `degraded` (SRM `node_status` not good) |
 | `nodes[].clients` | `srm_mesh_node_connected_devices` |
 | `summary` | counts across **every** mesh node, listed or not |
 
 SRM reports no signal strength for the backhaul, so `backhaul_quality` is
 SRM's own node status, not a measurement.
 
-**Failure behaviour.** If the exporter is unreachable, reports `srm_up 0`, or
-shows no nodes, the run exits 1 and leaves the previous file alone, so it goes
+**Failure behaviour.** An offline satellite that SRM reports with a parent of -1 is indistinguishable from a primary, so it shows `backhaul: none` with `backhaul_quality: down`; `up` is authoritative.
+
+**Route record.** pve4 writes, pub's Caddy serves, epigaea#674 reads; the file contract is in #347.
+
+**Failure behaviour (cont.).** If the exporter is unreachable, reports `srm_up 0`, or
+shows no nodes, or omits a per-node series it should always emit (a missing value is never published as a default), or the share is not mounted or the write fails, the run exits 1 and leaves the previous file alone, so it goes
 stale on its own `generated_at` instead of publishing a guess.
 
 ## Deploy

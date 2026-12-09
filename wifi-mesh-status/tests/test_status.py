@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 from datetime import datetime, timezone
 
 from wifi_mesh_status import status
@@ -50,7 +51,8 @@ class BuildStatusTest(unittest.TestCase):
         self.assertEqual((sat["backhaul"], sat["backhaul_quality"]), ("wireless", "degraded"))
 
     def test_unlisted_node_counted_not_named(self):
-        t = SCRAPE + 'srm_mesh_node_online{node="Garage-AP",node_id="2"} 1\nsrm_mesh_node_connected_devices{node="Garage-AP",node_id="2"} 5\n'
+        g = 'node="Garage-AP",node_id="2"'
+        t = SCRAPE + "".join(f"srm_mesh_node_{m}{{{g}}} {v}\n" for m, v in (("online", 1), ("status_good", 1), ("connected_devices", 5), ("parent_id", 0), ("wireless_backhaul", 1)))
         d = status.build_status(t, NOW)
         self.assertNotIn("Garage-AP", json.dumps(d))
         self.assertEqual(d["summary"]["nodes_total"], 3)
@@ -76,3 +78,39 @@ class WriteTest(unittest.TestCase):
             status.write_atomic(p, {"a": 1})
             self.assertEqual(json.load(open(p)), {"a": 1})
             self.assertEqual(os.listdir(os.path.dirname(p)), ["wifi-mesh.json"])
+
+
+class MissingSeriesTest(unittest.TestCase):
+    def test_each_required_series_missing_raises(self):
+        for name in ("online", "status_good", "connected_devices", "parent_id", "wireless_backhaul"):
+            keep = [l for l in SCRAPE.splitlines() if f"srm_mesh_node_{name}{{" not in l]
+            with self.subTest(name):
+                with self.assertRaises(ValueError):
+                    status.build_status("\n".join(keep), NOW)
+
+    def test_offline_primary_is_down(self):
+        t = SCRAPE.replace('online{node="Office-AP",node_id="0"} 1', 'online{node="Office-AP",node_id="0"} 0')
+        self.assertEqual(status.build_status(t, NOW)["nodes"][0]["backhaul_quality"], "down")
+
+
+class MainTest(unittest.TestCase):
+    def run_main(self, text, out, raises=None):
+        resp = mock.MagicMock()
+        resp.__enter__.return_value.read.return_value = text.encode()
+        patch = mock.patch("urllib.request.urlopen", side_effect=raises) if raises else mock.patch("urllib.request.urlopen", return_value=resp)
+        with patch:
+            return status.main(["--out", out])
+
+    def test_failure_keeps_previous_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "status")
+            self.assertEqual(self.run_main(SCRAPE, out), 0)
+            before = open(os.path.join(out, "wifi-mesh.json")).read()
+            self.assertEqual(self.run_main(SCRAPE.replace("srm_up 1", "srm_up 0"), out), 1)
+            self.assertEqual(self.run_main("", out, raises=OSError("down")), 1)
+            self.assertEqual(open(os.path.join(out, "wifi-mesh.json")).read(), before)
+
+    def test_unmounted_share_does_not_write_locally(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_main(SCRAPE, os.path.join(d, "absent", "status")), 1)
+            self.assertFalse(os.path.exists(os.path.join(d, "absent")))

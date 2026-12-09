@@ -3,6 +3,7 @@ Description=Publish the Wi-Fi mesh state as pub.lan/status/wifi-mesh.json
 Documentation=https://github.com/lentago/drosera/blob/main/wifi-mesh-status/README.md
 After=network-online.target mnt-neptune\x2dlentago.automount
 Wants=network-online.target
+RequiresMountsFor=/mnt/neptune-lentago
 
 [Service]
 Type=oneshot

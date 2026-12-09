@@ -72,22 +72,37 @@ def build_status(text: str, now: datetime, allowed=DEFAULT_NODES) -> dict:
     parent = _by_id(s, "srm_mesh_node_parent_id")
     wireless = _by_id(s, "srm_mesh_node_wireless_backhaul")
 
+    def need(series: dict, nid: str, name: str) -> float:
+        if nid not in series:
+            raise ValueError(f"{name} missing for a node")
+        return series[nid]
+
     nodes = []
     for nid, name in sorted(names.items(), key=lambda kv: kv[1]):
+        # A series the exporter should always emit but did not is a bad scrape,
+        # never a healthy-looking default.
+        is_up = need(online, nid, "online") == 1
+        good_v = need(good, nid, "status_good")
+        n_clients = need(clients, nid, "connected_devices")
+        primary = need(parent, nid, "parent_id") == -1
+        if primary:
+            link = "none"
+        else:
+            link = "wireless" if need(wireless, nid, "wireless_backhaul") == 1 else "wired"
+        if not is_up:
+            quality = "down"
+        elif primary:
+            quality = "none"
+        else:
+            quality = "good" if good_v == 1 else "degraded"
         if name not in allowed:
             continue
-        is_up = online.get(nid) == 1
-        if parent.get(nid, -1) == -1:
-            link, quality = "none", "none"  # the primary has no backhaul
-        else:
-            link = "wireless" if wireless.get(nid) == 1 else "wired"
-            quality = "down" if not is_up else ("good" if good.get(nid) == 1 else "degraded")
         nodes.append({
             "name": name,
             "up": is_up,
             "backhaul": link,
             "backhaul_quality": quality,
-            "clients": int(clients.get(nid, 0)),
+            "clients": int(n_clients),
         })
     return {
         "schema": SCHEMA,
@@ -96,8 +111,8 @@ def build_status(text: str, now: datetime, allowed=DEFAULT_NODES) -> dict:
         "nodes": nodes,
         "summary": {
             "nodes_total": len(names),
-            "nodes_up": sum(1 for nid in names if online.get(nid) == 1),
-            "clients": int(sum(clients.get(nid, 0) for nid in names)),
+            "nodes_up": sum(1 for nid in names if online[nid] == 1),
+            "clients": int(sum(clients[nid] for nid in names)),
         },
     }
 
@@ -105,13 +120,15 @@ def build_status(text: str, now: datetime, allowed=DEFAULT_NODES) -> dict:
 def write_atomic(path: str, doc: dict) -> None:
     """Temp file in the same directory, then rename (CIFS in-place writes are unreliable)."""
     d = os.path.dirname(path) or "."
-    os.makedirs(d, exist_ok=True)
+    # mkdir, not makedirs: with the share unmounted the parent is absent and
+    # this must fail instead of writing a local copy under the mount point.
+    if not os.path.isdir(d):
+        os.mkdir(d)
     fd, tmp = tempfile.mkstemp(prefix=".wifi-mesh.", suffix=".tmp", dir=d)
     try:
         with os.fdopen(fd, "w") as f:
             json.dump(doc, f, indent=2)
             f.write("\n")
-        os.chmod(tmp, 0o664)
         os.replace(tmp, path)
     except BaseException:
         try:
@@ -136,7 +153,11 @@ def main(argv=None) -> int:
         # Leave the last file in place: it goes stale on its own generated_at.
         LOG.error("not publishing: %s", e)
         return 1
-    write_atomic(os.path.join(args.out, "wifi-mesh.json"), doc)
+    try:
+        write_atomic(os.path.join(args.out, "wifi-mesh.json"), doc)
+    except OSError as e:
+        LOG.error("not publishing: write failed: %s", e)
+        return 1
     LOG.info("wrote %s/wifi-mesh.json (%d nodes up of %d)", args.out, doc["summary"]["nodes_up"], doc["summary"]["nodes_total"])
     return 0
 
