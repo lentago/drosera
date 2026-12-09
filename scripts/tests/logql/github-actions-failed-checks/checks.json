@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Failed checks per day, by repo",
+    "expr": "dashboards/github-actions.json#7/A",
+    "expected": [
+      {
+        "metric": {
+          "repo": "lentago/kalmia"
+        },
+        "value": 4
+      },
+      {
+        "metric": {
+          "repo": "lentago/drosera"
+        },
+        "value": 1
+      }
+    ]
+  },
+  {
+    "name": "Most-failed checks, top 15",
+    "expr": "dashboards/github-actions.json#8/A",
+    "expected": [
+      {
+        "metric": {
+          "check": "lentago/kalmia / lint"
+        },
+        "value": 3
+      },
+      {
+        "metric": {
+          "check": "lentago/kalmia / apply"
+        },
+        "value": 1
+      },
+      {
+        "metric": {
+          "check": "lentago/drosera / lint"
+        },
+        "value": 1
+      }
+    ]
+  }
+]

@@ -76,6 +76,11 @@ jobs:
       - name: Claytonia — Runner Fleet — runtime split and unknown cost
         run: python3 scripts/tests/logql/run.py scripts/tests/logql/runner-fleet-runtime
 
+      # Failed-checks panels on GitHub — Actions (#349). Its streams
+      # (log_source="github_actions_job") are disjoint from the cases above.
+      - name: GitHub — Actions — failed checks
+        run: python3 scripts/tests/logql/run.py scripts/tests/logql/github-actions-failed-checks
+
       # Gemini and Codex jobs priced from pricing.json's runner rows (#304).
       - name: Claytonia — Runner Fleet — runner job pricing
         env:

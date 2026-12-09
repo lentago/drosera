@@ -93,13 +93,145 @@
   },
   "panels": [
     {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Failed checks per day, by repo",
+      "description": "Jobs (what GitHub shows as a check) that completed with conclusion failure or timed_out, one bar per day stacked by repo. Cancelled, skipped, neutral and action_required do not count. A re-run attempt is a new job, so a check that fails twice counts twice. Jobs are stamped at completed_at, so a failure lands on the day it finished (UTC bucket).",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "interval": "1d",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "no data",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 1,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "expr": "sum by (repo) (count_over_time({log_source=\"github_actions_job\", cluster=\"$cluster\", repo=~\"$repo\"} | json conclusion=\"conclusion\" | conclusion=~\"failure|timed_out\" [$__interval]))",
+          "legendFormat": "{{repo}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Most-failed checks (top 15, dashboard range)",
+      "description": "The 15 repo / job_name pairs with the most failed jobs (conclusion failure or timed_out) over the dashboard's time range. A re-run attempt counts again.",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 9
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "no data",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": true,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^Value #A$/"
+        },
+        "valueMode": "color",
+        "namePlacement": "left"
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": {},
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ],
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "instant",
+          "expr": "topk(15, sum by (check) (count_over_time({log_source=\"github_actions_job\", cluster=\"$cluster\", repo=~\"$repo\"} | json job_name=\"job_name\", conclusion=\"conclusion\" | conclusion=~\"failure|timed_out\" | label_format check=`{{.repo}} / {{.job_name}}` [$__range])))",
+          "legendFormat": "{{check}}"
+        }
+      ]
+    },
+    {
       "id": 1,
       "type": "timeseries",
       "title": "Failures over time, by repo and workflow",
       "description": "Completed run attempts with conclusion=\"failure\", counted per repo and workflow in each interval (at least 1h). A re-run is a new attempt, so a run that fails twice counts twice. Runs are stamped at their updated_at, so a failure lands in the interval it finished in.",
       "gridPos": {
         "x": 0,
-        "y": 0,
+        "y": 9,
         "w": 14,
         "h": 9
       },
@@ -162,7 +294,7 @@
       "description": "Each repo and workflow whose latest decisive run on `main` in the dashboard range failed. Query A gives the newest completion time per repo, workflow and conclusion; the transforms sort by that time, group by repo and workflow, and keep the last conclusion. Only rows whose last conclusion is `failure` remain. Skipped and cancelled runs are left out, so a cancelled run does not clear a red workflow. Query B counts the failures on `main` in the range. This is not a consecutive-failure streak: LogQL cannot compute one. A workflow with no `main` run in the range does not appear, so widen the range if a quiet repo is missing. The alert on red `main` runs is #204.",
       "gridPos": {
         "x": 14,
-        "y": 0,
+        "y": 9,
         "w": 10,
         "h": 9
       },
@@ -344,7 +476,7 @@
       "description": "queue_s (started_at − created_at) per completed job, split on the feed's self_hosted field. Skipped jobs are excluded: they never wait for a runner. A job cancelled before any runner picked it up has no started_at, so it has no queue_s and is not counted here. Quantiles are taken per interval (at least 1h), so a quiet interval with few jobs is noisy.",
       "gridPos": {
         "x": 0,
-        "y": 9,
+        "y": 18,
         "w": 12,
         "h": 9
       },
@@ -413,7 +545,7 @@
       "description": "Queue time for jobs that ran on a self-hosted runner (self_hosted=true), split by runner_name. Today that is the one runner on LXC 115 (labels self-hosted, lan), which gates the kalmia and claytonia terraform apply-on-merge pipelines, so a rising p95 or max here delays those applies. Skipped jobs are excluded; a job cancelled while still queued has no queue_s and does not appear.",
       "gridPos": {
         "x": 12,
-        "y": 9,
+        "y": 18,
         "w": 12,
         "h": 9
       },
@@ -493,7 +625,7 @@
       "description": "duration_s per completed run attempt over the dashboard range, per repo and workflow. The value is approximate: the run object has no completed_at, so the feed computes updated_at − run_started_at, and updated_at can move after the run finishes. Workflows are kept per repo because names such as `terraform` repeat across repos. Skipped and cancelled runs are excluded.",
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 27,
         "w": 24,
         "h": 9
       },
@@ -639,7 +771,7 @@
       "description": "The newest 200 completed run attempts in the dashboard range, read straight from the run stream: the JSON line is unpacked with an Extract fields transform. duration_s is the feed's approximate updated_at − run_started_at. The run column opens the run on GitHub.",
       "gridPos": {
         "x": 0,
-        "y": 27,
+        "y": 36,
         "w": 24,
         "h": 12
       },
