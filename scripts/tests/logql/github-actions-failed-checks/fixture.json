@@ -1,0 +1,163 @@
+{
+  "comment": "github_actions_job lines (betula clients/github): failure and timed_out count as failed; cancelled, skipped, success, neutral and action_required do not; another cluster is excluded by $cluster. drosera#349.",
+  "vars": {
+    "cluster": "lentago",
+    "repo": ".+",
+    "__range": "1h",
+    "__interval": "1h"
+  },
+  "range_s": 3600,
+  "streams": [
+    {
+      "labels": {
+        "log_source": "github_actions_job",
+        "source": "github_actions",
+        "cluster": "lentago",
+        "repo": "lentago/kalmia"
+      },
+      "lines": [
+        {
+          "offset_s": 100,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "failure",
+            "run_id": 1,
+            "job_id": 0
+          }
+        },
+        {
+          "offset_s": 200,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "failure",
+            "run_id": 1,
+            "job_id": 1
+          }
+        },
+        {
+          "offset_s": 300,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "timed_out",
+            "run_id": 1,
+            "job_id": 2
+          }
+        },
+        {
+          "offset_s": 400,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "cancelled",
+            "run_id": 1,
+            "job_id": 3
+          }
+        },
+        {
+          "offset_s": 500,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "skipped",
+            "run_id": 1,
+            "job_id": 4
+          }
+        },
+        {
+          "offset_s": 600,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "success",
+            "run_id": 1,
+            "job_id": 5
+          }
+        },
+        {
+          "offset_s": 700,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "apply",
+            "conclusion": "failure",
+            "run_id": 1,
+            "job_id": 6
+          }
+        }
+      ]
+    },
+    {
+      "labels": {
+        "log_source": "github_actions_job",
+        "source": "github_actions",
+        "cluster": "lentago",
+        "repo": "lentago/drosera"
+      },
+      "lines": [
+        {
+          "offset_s": 150,
+          "line": {
+            "repo": "lentago/drosera",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "failure",
+            "run_id": 1,
+            "job_id": 0
+          }
+        },
+        {
+          "offset_s": 250,
+          "line": {
+            "repo": "lentago/drosera",
+            "workflow": "ci",
+            "job_name": "transcript-test",
+            "conclusion": "neutral",
+            "run_id": 1,
+            "job_id": 1
+          }
+        },
+        {
+          "offset_s": 350,
+          "line": {
+            "repo": "lentago/drosera",
+            "workflow": "ci",
+            "job_name": "gate",
+            "conclusion": "action_required",
+            "run_id": 1,
+            "job_id": 2
+          }
+        }
+      ]
+    },
+    {
+      "labels": {
+        "log_source": "github_actions_job",
+        "source": "github_actions",
+        "cluster": "other",
+        "repo": "lentago/kalmia"
+      },
+      "lines": [
+        {
+          "offset_s": 100,
+          "line": {
+            "repo": "lentago/kalmia",
+            "workflow": "ci",
+            "job_name": "lint",
+            "conclusion": "failure",
+            "run_id": 1,
+            "job_id": 0
+          }
+        }
+      ]
+    }
+  ]
+}
