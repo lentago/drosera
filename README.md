@@ -404,6 +404,10 @@ srm-exporter/                  # Synology SRM Wi-Fi mesh → Prometheus on LXC 1
   srm_exporter/                # stdlib Python 3.10 package (SRM web API → metrics)
   systemd/ deploy.sh           # srm-exporter.service + idempotent installer
   tests/                       # unit tests against a recorded payload + a fake SRM
+wifi-mesh-status/              # srm-exporter /metrics → pub.lan/status/wifi-mesh.json, timer on pve4 (#347)
+  wifi_mesh_status/            # stdlib Python package (scrape → schema-1 status file)
+  systemd/ deploy.sh           # wifi-mesh-status.timer + idempotent installer
+  tests/                       # unit tests against canned scrapes
 clients/                       # source-neutral client emitters (#131)
   loki_push.py                 # stdlib-only Loki push for serverless functions
   README.md                    # token setup + label discipline
@@ -421,6 +425,7 @@ scripts/
   loki-event-test.yml          # loki-event + loki_push.py against a mock Loki
   pipeline-producer-tests.yml  # pipeline-producer unit suite on Python 3.10
   srm-exporter-tests.yml       # srm-exporter unit suite on Python 3.10
+  wifi-mesh-status-tests.yml   # wifi-mesh-status unit suite on Python 3.10
 ```
 
 ## First-time setup

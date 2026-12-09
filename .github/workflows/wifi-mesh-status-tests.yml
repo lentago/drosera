@@ -1,0 +1,35 @@
+# ============================================================================
+# wifi-mesh-status-tests — the Wi-Fi mesh status publisher unit suite
+# ============================================================================
+# Runs wifi-mesh-status/tests against canned exporter scrapes, so it needs no
+# router. Python 3.10 is the floor the script supports.
+#
+# Not path-filtered, matching loki-event-test/docs-check/tf-lint: a
+# path-filtered check that ever becomes required deadlocks non-matching PRs.
+# The suite takes a few seconds.
+#
+# Origin: #347.
+# ============================================================================
+
+name: wifi-mesh-status-tests
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: wifi-mesh-status-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.10'
+      - name: Unit-test wifi-mesh-status (Python 3.10)
+        working-directory: wifi-mesh-status
+        run: python3 -B -m unittest discover -s tests -t . -v
