@@ -179,6 +179,129 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# Step 4c — corosync quorum textfile collector (#356)
+# node_exporter has no corosync collector. On cluster nodes (corosync-quorumtool
+# present), a root timer parses `corosync-quorumtool -s` into corosync_* gauges
+# every minute; the "On-prem availability" quorum and QDevice rules read them.
+# Hosts without corosync (neptune runs corosync-qnetd, not corosync) skip it.
+# ---------------------------------------------------------------------------
+if command -v corosync-quorumtool &>/dev/null; then
+  info "Installing corosync quorum textfile collector..."
+  ${SUDO:+sudo }tee /usr/local/bin/corosync-quorum-textfile > /dev/null <<'COLLECTOR_EOF'
+#!/usr/bin/env bash
+# Writes this node's view of corosync quorum for node_exporter's textfile
+# collector. Deployed by drosera scripts/deploy-node-exporter.sh (#356).
+#
+# corosync-quorumtool exits 0 when quorate, 2 when not quorate (output is still
+# complete) and 1 when it can't reach corosync. On 1 the file says
+# corosync_quorumtool_up 0 and corosync_quorum_quorate 0: a node whose corosync
+# is down has no quorum, and pmxcfs on it is read-only.
+#
+# corosync_qdevice_votes is the Qdevice row of the membership table: the
+# configured votes while this node's corosync-qdevice casts its vote, else 0
+# (corosync-quorumtool then prints "(votes N)" after the name). No Qdevice row
+# (corosync-qdevice stopped or not set up) also gives 0.
+set -uo pipefail
+out=${COROSYNC_TEXTFILE_OUT:-/var/lib/node_exporter/textfile/corosync.prom}
+tmp="${out}.$$"
+trap 'rm -f "$tmp"' EXIT
+
+status=$(corosync-quorumtool -s 2>/dev/null)
+rc=$?
+
+{
+  echo "# HELP corosync_quorumtool_up 1 if corosync-quorumtool could read quorum state from corosync."
+  echo "# TYPE corosync_quorumtool_up gauge"
+  echo "# HELP corosync_quorum_quorate 1 if this node's partition is quorate."
+  echo "# TYPE corosync_quorum_quorate gauge"
+  if [[ $rc -ne 0 && $rc -ne 2 ]]; then
+    echo "corosync_quorumtool_up 0"
+    echo "corosync_quorum_quorate 0"
+  else
+    awk '
+      /^Nodes:/            { members = $2 }
+      /^Quorate:/          { quorate = ($2 == "Yes") ? 1 : 0 }
+      /^Expected votes:/   { expected = $3 }
+      /^Total votes:/      { total = $3 }
+      /^Quorum:/           { needed = $2 }
+      /^Flags:/            { for (i = 2; i <= NF; i++) if ($i == "Qdevice") registered = 1 }
+      /^Membership information/ { members_table = 1; next }
+      members_table && ($1 ~ /^0x0+$/ || $1 == "0") && $2 ~ /^[0-9]+$/ {
+        qd_votes = $2
+        qd_configured = $2
+        if (match($0, /\(votes [0-9]+\)/)) qd_configured = substr($0, RSTART + 7, RLENGTH - 8)
+      }
+      END {
+        if (quorate == "") {
+          print "corosync_quorumtool_up 0"
+          print "corosync_quorum_quorate 0"
+          exit
+        }
+        print "corosync_quorumtool_up 1"
+        print "corosync_quorum_quorate " quorate
+        print "# HELP corosync_quorum_members Nodes in this node'"'"'s corosync membership."
+        print "# TYPE corosync_quorum_members gauge"
+        if (members != "") print "corosync_quorum_members " members
+        print "# HELP corosync_quorum_expected_votes Expected votes (nodes plus QDevice)."
+        print "# TYPE corosync_quorum_expected_votes gauge"
+        if (expected != "") print "corosync_quorum_expected_votes " expected
+        print "# HELP corosync_quorum_total_votes Votes this node currently counts."
+        print "# TYPE corosync_quorum_total_votes gauge"
+        if (total != "") print "corosync_quorum_total_votes " total
+        print "# HELP corosync_quorum_needed_votes Votes needed for quorum."
+        print "# TYPE corosync_quorum_needed_votes gauge"
+        if (needed != "") print "corosync_quorum_needed_votes " needed
+        print "# HELP corosync_qdevice_registered 1 if a QDevice is registered with votequorum on this node."
+        print "# TYPE corosync_qdevice_registered gauge"
+        print "corosync_qdevice_registered " (registered ? 1 : 0)
+        print "# HELP corosync_qdevice_votes Votes the QDevice casts for this node (0 when it casts none)."
+        print "# TYPE corosync_qdevice_votes gauge"
+        print "corosync_qdevice_votes " (qd_votes != "" ? qd_votes : 0)
+        print "# HELP corosync_qdevice_configured_votes Votes the QDevice is configured to cast."
+        print "# TYPE corosync_qdevice_configured_votes gauge"
+        print "corosync_qdevice_configured_votes " (qd_configured != "" ? qd_configured : 0)
+      }
+    ' <<< "$status"
+  fi
+} > "$tmp"
+chmod 0644 "$tmp"
+mv "$tmp" "$out"
+COLLECTOR_EOF
+  ${SUDO:+sudo }chmod 0755 /usr/local/bin/corosync-quorum-textfile
+
+  ${SUDO:+sudo }tee /etc/systemd/system/corosync-quorum-textfile.service > /dev/null <<'UNIT_EOF'
+[Unit]
+Description=Write corosync quorum metrics for node_exporter
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/corosync-quorum-textfile
+UNIT_EOF
+
+  ${SUDO:+sudo }tee /etc/systemd/system/corosync-quorum-textfile.timer > /dev/null <<'UNIT_EOF'
+[Unit]
+Description=Refresh corosync quorum metrics every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+
+[Install]
+WantedBy=timers.target
+UNIT_EOF
+
+  ${SUDO:+sudo }systemctl daemon-reload \
+    || fail "systemctl daemon-reload failed"
+  ${SUDO:+sudo }systemctl enable --now corosync-quorum-textfile.timer \
+    || fail "Failed to enable corosync-quorum-textfile.timer"
+  ${SUDO:+sudo }systemctl start corosync-quorum-textfile.service \
+    || fail "corosync-quorum-textfile collector failed — run 'journalctl -u corosync-quorum-textfile' to diagnose."
+  success "corosync quorum collector installed."
+else
+  info "corosync-quorumtool not installed — skipping the corosync quorum collector."
+fi
+
+# ---------------------------------------------------------------------------
 # Step 5 — Write systemd unit file
 # ---------------------------------------------------------------------------
 info "Writing /etc/systemd/system/node_exporter.service..."
@@ -255,6 +378,14 @@ if command -v lvs &>/dev/null; then
     success "LVM thin pool metrics are available — lvm_thin_pool_* series detected."
   else
     warn "lvm_thin_pool_data_percent is missing from /metrics — check /var/lib/node_exporter/textfile/lvm_thin.prom."
+  fi
+fi
+
+if command -v corosync-quorumtool &>/dev/null; then
+  if grep -q "^corosync_quorumtool_up 1" <<< "${METRICS}"; then
+    success "corosync quorum metrics are available — corosync_* series detected."
+  else
+    warn "corosync_quorumtool_up is not 1 in /metrics — check /var/lib/node_exporter/textfile/corosync.prom and 'corosync-quorumtool -s'."
   fi
 fi
 

@@ -987,6 +987,30 @@ locals {
   # VG is spent. Root fs covers `local`, which once held a VM disk.
   onprem_pve_hosts = ["pve3", "pve4", "pve5"]
 
+  # Cluster quorum rules (#356, part of lentago/kalmia#445). Since 2026-12-09
+  # homelab-cluster is pve3/pve4/pve5 (1 vote each) plus a corosync QDevice on
+  # neptune (corosync-qnetd, LMS, 2 votes): 5 expected, quorum 3. With the
+  # QDevice voting, any two nodes can fail; without it the cluster stays
+  # quorate on 3 of 5 but cannot lose a single node, and nothing else shows it.
+  # corosync_* come from the corosync-quorum-textfile collector that
+  # scripts/deploy-node-exporter.sh installs on every node with corosync. Each
+  # node reports its own view, so the value rules take min() across the nodes:
+  # any one node without the QDevice vote, or without quorum, is the failure.
+  #
+  # Push metrics go absent, not 0, so the value rules use no_data_state = "OK"
+  # and a per-node "Quorum metrics silent" rule catches the collector going
+  # quiet. That rule is ANDed with present_over_time(up) so it stays quiet when
+  # the whole host is gone ("Host metrics silent" owns that case), and it also
+  # fires when the file is older than 10m: node_exporter keeps serving a stale
+  # textfile forever if the timer stops.
+  #
+  # The keys start with "votequorum-" so they sort after every existing key:
+  # the group below iterates a map, i.e. in key order, and rules in a group are
+  # positional, so a key sorting mid-list would rewrite each later rule under
+  # its neighbour's uid (see the "Loki ingest absence" group, #292).
+  corosync_qdevice_expected_votes = 2 # LMS on 3 nodes: N-1. Change with the cluster size.
+  corosync_nodes_re               = join("|", local.onprem_pve_hosts)
+
   # All three rule kinds share one flat schema (key/name/expr/from_seconds/
   # evaluator_type/threshold/for/no_data_state/severity/repeat_interval/summary)
   # so a single dynamic "rule" block fans them all out, exactly as the
@@ -1115,6 +1139,50 @@ locals {
         },
       ]
     ]),
+    [
+      {
+        key             = "votequorum-qdevice-vote-missing"
+        name            = "Cluster QDevice vote missing"
+        expr            = "min(corosync_qdevice_votes{job=\"node\", instance=~\"${local.corosync_nodes_re}\"})"
+        from_seconds    = 600
+        evaluator_type  = "lt"
+        threshold       = local.corosync_qdevice_expected_votes
+        for             = "10m"
+        no_data_state   = "OK" # push metric: silence is 'Quorum metrics silent — <host>'
+        severity        = "warning"
+        repeat_interval = "4h"
+        summary         = "At least one homelab-cluster node has counted no QDevice vote for 10m (corosync_qdevice_votes below ${local.corosync_qdevice_expected_votes}). The cluster can still be quorate on 3 of 5 votes, but it can no longer lose any node: one more failure stops pmxcfs and HA on the rest. Most likely corosync-qnetd on neptune (192.168.139.6) is down; a UGOS firmware update can remove it and its certificates. First diagnostic: `corosync-quorumtool -s` on pve3/pve4/pve5 (Qdevice row '0 ... (votes 2)' = registered but not voting; no row = corosync-qdevice stopped on that node), then `systemctl status corosync-qnetd` and `corosync-qnetd-tool -l` on neptune. Recovery steps for a UGOS reset: lentago/kalmia#445."
+      },
+      {
+        key             = "votequorum-not-quorate"
+        name            = "Cluster not quorate"
+        expr            = "min(corosync_quorum_quorate{job=\"node\", instance=~\"${local.corosync_nodes_re}\"})"
+        from_seconds    = 600
+        evaluator_type  = "lt"
+        threshold       = 1
+        for             = "2m"
+        no_data_state   = "OK" # push metric: silence is 'Quorum metrics silent — <host>'
+        severity        = "critical"
+        repeat_interval = "1h"
+        summary         = "At least one homelab-cluster node has reported no quorum for 2m (corosync_quorum_quorate 0, or corosync unreachable on that node). A node without quorum has a read-only /etc/pve: guests can't start, stop or migrate there, and HA fences it. First diagnostic: `pvecm status` on each of pve3/pve4/pve5 to see which partition lost quorum and how many votes it holds (quorum is 3 of 5), and `systemctl status corosync corosync-qdevice` on the reporting node. Check 'Cluster QDevice vote missing' and the host-unreachable rules for the cause."
+      },
+    ],
+    [
+      for host in local.onprem_pve_hosts : {
+        key  = "votequorum-metrics-silent-${host}"
+        name = "Quorum metrics silent — ${host}"
+        # Absent or stale corosync textfile while the host itself still pushes.
+        expr            = "(absent_over_time(corosync_quorum_quorate{job=\"node\", instance=\"${host}\"}[10m]) or on() (time() - max(node_textfile_mtime_seconds{job=\"node\", instance=\"${host}\", file=~\".*corosync.prom\"}) > 600)) and on() present_over_time(up{job=\"node\", instance=\"${host}\"}[10m])"
+        from_seconds    = 600
+        evaluator_type  = "gt"
+        threshold       = 0
+        for             = "10m"
+        no_data_state   = "OK" # empty == collector fresh, or host gone (owned by 'Host metrics silent')
+        severity        = "warning"
+        repeat_interval = "4h"
+        summary         = "${host} still pushes node metrics, but its corosync quorum metrics have been missing, or its corosync.prom textfile older than 10m, for 10m. While this fires, 'Cluster QDevice vote missing' and 'Cluster not quorate' can't see ${host}. First diagnostic: `systemctl status corosync-quorum-textfile.timer corosync-quorum-textfile.service` and `cat /var/lib/node_exporter/textfile/corosync.prom` on ${host}. If the timer is missing, re-run scripts/deploy-node-exporter.sh there."
+      }
+    ],
   )
 }
 
