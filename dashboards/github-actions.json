@@ -95,8 +95,8 @@
     {
       "id": 7,
       "type": "timeseries",
-      "title": "Failed checks per day, by repo",
-      "description": "Jobs (what GitHub shows as a check) that completed with conclusion failure or timed_out, one bar per day stacked by repo. Cancelled, skipped, neutral and action_required do not count. A re-run attempt is a new job, so a check that fails twice counts twice. Jobs are stamped at completed_at, so a failure lands on the day it finished (UTC bucket).",
+      "title": "Failed checks over time, by repo",
+      "description": "Jobs (what GitHub shows as a check) that completed with conclusion failure or timed_out, one bar per interval (at least 1h) stacked by repo. Cancelled, skipped, neutral and action_required do not count. A re-run attempt is a new job, so a check that fails twice counts twice. Jobs are stamped at completed_at, so a failure lands in the interval it finished in. Each bar covers the window that ends at its right edge, so the bars run up to the last full hour.",
       "gridPos": {
         "x": 0,
         "y": 0,
@@ -107,7 +107,7 @@
         "type": "loki",
         "uid": "loki"
       },
-      "interval": "1d",
+      "interval": "1h",
       "fieldConfig": {
         "defaults": {
           "unit": "short",
@@ -121,7 +121,8 @@
               "mode": "normal",
               "group": "A"
             },
-            "showPoints": "never"
+            "showPoints": "never",
+            "barAlignment": -1
           }
         },
         "overrides": []
