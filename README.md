@@ -54,7 +54,7 @@ proves it.
 | **Serialized apply via concurrency group** | The `apply` job's `concurrency: { group: terraform-apply, cancel-in-progress: false }` in [`terraform.yml`](.github/workflows/terraform.yml) — two quick merges queue instead of racing on the same Terraform state. |
 | **Reusable CI shared across the fleet** | [`docs-check.yml`](.github/workflows/docs-check.yml), [`shellcheck.yml`](.github/workflows/shellcheck.yml) and [`claude.yml`](.github/workflows/claude.yml) are thin wrappers over `uses: lentago/shared-workflows/...@v1.2.3` — one definition maintained centrally, consumed by every repo at an immutable semver tag (shared-workflows ADR-0005). |
 | **Branch protection as a ruleset, not ad-hoc settings** | `main` requires the named checks `gate`, `shellcheck / shellcheck`, and `docs-check / docs-check` and allows squash merges only — enforced at the platform level, so merge is gated on CI, not convention. |
-| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 57 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
+| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 62 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
 | **Cross-repo contract discipline** | The [Loki output contract](#loki-output-contract) and [Solidago (AWS) contract](#solidago-aws-contract) sections name exactly which repo owns which label, field, and IAM role — explicit written boundaries instead of drift. |
 
 ## 🛠️ Make a change yourself
@@ -189,7 +189,7 @@ look for `device_inventory` gaps (below) and for the metrics pipeline.
 ## Alerting
 
 Terraform provisions the stack's alerting end to end —
-[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **57 rules** across nine
+[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **62 rules** across nine
 rule groups (eight in `alerts.tf`) in the `Lentago` folder, plus the stack's first contact point. See
 [docs/adr/0001-grafana-native-alerting-for-site-probes.md](docs/adr/0001-grafana-native-alerting-for-site-probes.md)
 for why this lives in Grafana instead of AWS, and
@@ -578,6 +578,20 @@ and `lvm_vg_free_bytes` into node_exporter's textfile directory. The thin pool
 and root filesystem rules in the "On-prem availability" group read them. Re-run
 the script on each node after changing it, and before merging rule changes
 that depend on new series, or they start in NoData.
+
+On hosts with corosync (the cluster nodes, not neptune, which runs only
+`corosync-qnetd`) it also installs `corosync-quorum-textfile`, a one-minute
+root timer that parses `corosync-quorumtool -s` into `corosync_quorum_*`
+(`quorate`, `members`, `expected_votes`, `total_votes`, `needed_votes`) and
+`corosync_qdevice_*` (`registered`, `votes`, `configured_votes`) in
+`corosync.prom` (#356). Each node writes its own view of the cluster.
+`corosync_qdevice_votes` is 0 while that node's QDevice casts no vote, so it
+drops when `corosync-qnetd` on neptune stops. The "On-prem availability" group
+reads these in **Cluster QDevice vote missing** (any node below 2 for 10m),
+**Cluster not quorate** (any node for 2m) and **Quorum metrics silent — <host>**
+(the file absent for a 10m window or over 10m old while the host still pushes `up`,
+held for 10m, so about 20m after the collector stops).
+`scripts/tests/corosync-quorum-test.sh` runs the parser against fixture output.
 
 ### Collection models: central pull vs. host-local push
 
