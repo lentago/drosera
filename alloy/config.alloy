@@ -80,8 +80,7 @@ loki.relabel "srm_syslog" {
 // loki.process to split. `raw` is an experimental format, which is why compose
 // starts Alloy with --stability.level=experimental.
 // Trust boundary: plain UDP, no authentication, published on every LXC
-// interface, so any LAN device can write log_source="switch_syslog" lines and
-// the `host` label comes from the message header unverified.
+// interface. Lines not sent from a switch's address are dropped below.
 loki.source.syslog "switches" {
   listener {
     address       = "0.0.0.0:1515"
@@ -95,28 +94,58 @@ loki.source.syslog "switches" {
   forward_to    = [loki.process.switch_syslog.receiver]
 }
 
+// `host` comes from the sender's address, not from the message header, and
+// only the three switches have a rule here. A datagram from any other address
+// gets no `host`, and loki.process "switch_syslog" drops it, so a LAN device
+// cannot mint streams by sending made-up hostnames. (A `keep` rule here would
+// not do it: the listener ignores a relabel drop and forwards the line with
+// its static labels.) UDP source addresses can be forged; this bounds the
+// label values, it does not authenticate the sender.
 loki.relabel "switch_syslog" {
   forward_to = []
+  rule {
+    source_labels = ["__syslog_connection_ip_address"]
+    regex         = "192\\.168\\.139\\.56"
+    target_label  = "host"
+    replacement   = "sw1"
+  }
+  rule {
+    source_labels = ["__syslog_connection_ip_address"]
+    regex         = "192\\.168\\.139\\.183"
+    target_label  = "host"
+    replacement   = "sw2"
+  }
+  rule {
+    source_labels = ["__syslog_connection_ip_address"]
+    regex         = "192\\.168\\.139\\.33"
+    target_label  = "host"
+    replacement   = "sw3"
+  }
   rule {
     source_labels = ["__syslog_message_severity"]
     target_label  = "level"
   }
 }
 
-// What is left after the priority: `1 <timestamp> <host> <module> <id> - -
+// What is left after the priority: `1 <timestamp> <hostname> <module> <id> - -
 // <message>`. The module (Port, SSH, Log, ...) becomes `app` and the stored
 // line is the message alone; Loki stamps the receive time. A line that does not
-// match keeps its full text and gets no `host` or `app`.
+// match keeps its full text and gets no `app`.
 loki.process "switch_syslog" {
   forward_to = [loki.write.cloud.receiver]
 
+  // Not from a switch's address (see loki.relabel "switch_syslog").
+  stage.match {
+    selector            = "{log_source=\"switch_syslog\", host=\"\"}"
+    action              = "drop"
+    drop_counter_reason = "not_a_switch"
+  }
   stage.regex {
-    expression = "^1 \\S+ (?P<host>\\S+) (?P<app>\\S+) \\S+ \\S+ \\S+ (?P<msg>.*)$"
+    expression = "^1 \\S+ \\S+ (?P<app>[A-Za-z0-9&._-]{1,24}) \\S+ \\S+ \\S+ (?P<msg>.*)$"
   }
   stage.labels {
     values = {
-      host = "",
-      app  = "",
+      app = "",
     }
   }
   stage.output {

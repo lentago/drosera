@@ -70,6 +70,16 @@ validate_config() {
     log ERROR "could not parse the alloy image from docker-compose.yml"
     return 1
   fi
+  # config.alloy reads these gitignored secrets with local.file when it loads,
+  # and `alloy fmt` checks syntax only: without them a recreated container
+  # exits instead of starting. Treat a missing one as a failed validation.
+  local secret
+  for secret in ha_token snmp_auth.yml; do
+    if [[ ! -s "${REPO_DIR}/alloy/${secret}" ]]; then
+      log ERROR "alloy/${secret} is missing or empty — Alloy cannot load the config without it (see README § Alloy on the Proxmox LXC)"
+      return 1
+    fi
+  done
   docker run --rm -v "${REPO_DIR}/alloy:/etc/alloy:ro" "${image}" \
     fmt /etc/alloy/config.alloy >/dev/null 2>&1
 }

@@ -112,3 +112,17 @@ systemctl stop alloy-gitops.timer
 Reach the LXC from the workstation: `ssh root@192.168.139.230 …` then
 `pct exec 105 -- bash`, or `ssh root@192.168.139.230 "pct exec 105 -- bash -s"`
 (stdin pipes through to the container).
+
+## Rolling back an Alloy image change
+
+The image tag lives in `docker-compose.yml`, so a version change deploys like
+any other merge: the timer recreates the container on the new image. To go
+back, revert that commit on `main`; the next tick recreates the container on
+the old image. If the older Alloy cannot read the write-ahead log the newer one
+left in the `drosera_alloy-data` volume, stop the container, remove the volume
+(`docker compose down && docker volume rm drosera_alloy-data`) and bring it up
+again. The WAL is only the remote-write buffer, so that loses the samples not
+yet sent, a few minutes at most while Grafana Cloud is reachable.
+
+The v1.6.1 to v1.21.3 move (#363) was tried locally first: v1.21.3 replayed a
+WAL written by v1.6.1 and every component came up healthy.
