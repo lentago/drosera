@@ -580,7 +580,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "Errors and discards",
-      "description": "Packets per second counted as errors or discards, in either direction, for every port. Only ports with a non-zero rate are drawn, so an empty panel is the healthy state.",
+      "description": "Packets per second counted as errors or discards, in either direction, for every port. Only ports with a non-zero rate are drawn, so an empty panel is the healthy state only while Reachable shows every switch UP: a switch that is not answering SNMP also draws nothing here.",
       "gridPos": {
         "x": 0,
         "y": 27,
