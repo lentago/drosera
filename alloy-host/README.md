@@ -63,7 +63,10 @@ The Alloy compose dir at `/opt/drosera` (`/opt/homelab-observability` until 2026
 real git clone. The compose project, and so the WAL volume `drosera_alloy-data`, take their
 name from the directory.
 Cloud-push tokens live in untracked, gitignored files (`.env`,
-`alloy/ha_token`) and are preserved across the conversion.
+`alloy/ha_token`) and are preserved across the conversion. So is
+`alloy/snmp_auth.yml`, the SNMP community for the SG2008 switches (#363):
+Alloy does not load the config while that file is missing, so carry it over
+with the other two.
 
 ```bash
 cd /opt

@@ -71,6 +71,59 @@ loki.relabel "srm_syslog" {
   }
 }
 
+// Syslog from the three TP-Link SG2008 switches (sw1, sw2, sw3; #363). Each
+// switch's remote log host is this LXC on UDP 514, which compose publishes to
+// :1515 in the container. The switches write RFC 5424 lines whose timestamp
+// carries no UTC offset (`<134>1 2026-12-19T17:04:28 sw3 Port 60520 - - ...`),
+// and the rfc5424 parser rejects those, so the listener takes them `raw`: it
+// reads the priority itself and hands on the rest of the line for
+// loki.process to split. `raw` is an experimental format, which is why compose
+// starts Alloy with --stability.level=experimental.
+// Trust boundary: plain UDP, no authentication, published on every LXC
+// interface, so any LAN device can write log_source="switch_syslog" lines and
+// the `host` label comes from the message header unverified.
+loki.source.syslog "switches" {
+  listener {
+    address       = "0.0.0.0:1515"
+    protocol      = "udp"
+    syslog_format = "raw"
+    labels        = {
+      log_source = "switch_syslog",
+    }
+  }
+  relabel_rules = loki.relabel.switch_syslog.rules
+  forward_to    = [loki.process.switch_syslog.receiver]
+}
+
+loki.relabel "switch_syslog" {
+  forward_to = []
+  rule {
+    source_labels = ["__syslog_message_severity"]
+    target_label  = "level"
+  }
+}
+
+// What is left after the priority: `1 <timestamp> <host> <module> <id> - -
+// <message>`. The module (Port, SSH, Log, ...) becomes `app` and the stored
+// line is the message alone; Loki stamps the receive time. A line that does not
+// match keeps its full text and gets no `host` or `app`.
+loki.process "switch_syslog" {
+  forward_to = [loki.write.cloud.receiver]
+
+  stage.regex {
+    expression = "^1 \\S+ (?P<host>\\S+) (?P<app>\\S+) \\S+ \\S+ \\S+ (?P<msg>.*)$"
+  }
+  stage.labels {
+    values = {
+      host = "",
+      app  = "",
+    }
+  }
+  stage.output {
+    source = "msg"
+  }
+}
+
 loki.write "cloud" {
   endpoint {
     url = sys.env("GRAFANA_CLOUD_LOGS_URL")
@@ -276,6 +329,76 @@ prometheus.scrape "srm" {
   scrape_interval = "60s"
   scrape_timeout  = "30s"
   job_name        = "srm"
+}
+
+// TP-Link SG2008 switches (sw1, sw2, sw3; #363) over SNMP v2c, read-only.
+// The community is a secret: alloy/snmp_auth.yml is gitignored (copy
+// alloy/snmp_auth.yml.example) and is merged into the exporter's embedded
+// modules as the auth `lentago_switches`. The file must exist on the LXC
+// before this block is deployed: a missing file fails the config load.
+local.file "snmp_auth" {
+  filename  = "/etc/alloy/snmp_auth.yml"
+  is_secret = true
+}
+
+prometheus.exporter.snmp "switches" {
+  config                = local.file.snmp_auth.content
+  config_merge_strategy = "merge"
+
+  target "sw1" {
+    address = "192.168.139.56"
+    module  = "system,if_mib"
+    auth    = "lentago_switches"
+  }
+  target "sw2" {
+    address = "192.168.139.183"
+    module  = "system,if_mib"
+    auth    = "lentago_switches"
+  }
+  target "sw3" {
+    address = "192.168.139.33"
+    module  = "system,if_mib"
+    auth    = "lentago_switches"
+  }
+}
+
+// The exporter names each target's job `integrations/snmp/<name>`, the same
+// scheme as the blackbox probes, but gives all three one `instance`. Set
+// instance="<switch name>" so the switches stay apart.
+discovery.relabel "switches" {
+  targets = prometheus.exporter.snmp.switches.targets
+
+  rule {
+    source_labels = ["__param_name"]
+    target_label  = "instance"
+  }
+}
+
+// 60s, not faster: Grafana Cloud bills >1 sample/min per series (#239). One
+// walk of a switch takes about 6s.
+prometheus.scrape "switches" {
+  targets         = discovery.relabel.switches.output
+  forward_to      = [prometheus.relabel.switch_trim.receiver]
+  scrape_interval = "60s"
+  scrape_timeout  = "30s"
+}
+
+// if_mib returns about 370 series per switch. Keep the per-port state and
+// counters a dashboard or an alert reads, plus the scrape's own health series.
+// The port description set on the switch arrives as `ifAlias`; `ifDescr`
+// repeats `ifName`, so it is dropped.
+prometheus.relabel "switch_trim" {
+  forward_to = [prometheus.remote_write.cloud.receiver]
+
+  rule {
+    source_labels = ["__name__"]
+    regex         = "up|scrape_duration_seconds|snmp_scrape_duration_seconds|sysUpTime|ifOperStatus|ifAdminStatus|ifHighSpeed|ifLastChange|ifHCInOctets|ifHCOutOctets|ifInErrors|ifOutErrors|ifInDiscards|ifOutDiscards"
+    action        = "keep"
+  }
+  rule {
+    regex  = "ifDescr"
+    action = "labeldrop"
+  }
 }
 
 prometheus.remote_write "cloud" {
