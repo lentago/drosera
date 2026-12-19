@@ -272,7 +272,7 @@
       "id": 6,
       "type": "state-timeline",
       "title": "Link state — labelled ports",
-      "description": "ifOperStatus for every port that has a description set on the switch (the ifAlias label). A port with no description is left out here; the table below lists all of them.",
+      "description": "ifOperStatus for every port that has a description set on the switch (the ifAlias label): green is up, red is any other state, named in the tooltip. A port with no description is left out here; the table lists all of them.",
       "gridPos": {
         "x": 0,
         "y": 6,
@@ -320,6 +320,26 @@
                 "2": {
                   "text": "down",
                   "index": 1
+                },
+                "3": {
+                  "text": "testing",
+                  "index": 2
+                },
+                "4": {
+                  "text": "unknown",
+                  "index": 3
+                },
+                "5": {
+                  "text": "dormant",
+                  "index": 4
+                },
+                "6": {
+                  "text": "not present",
+                  "index": 5
+                },
+                "7": {
+                  "text": "lower layer down",
+                  "index": 6
                 }
               }
             }
