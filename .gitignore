@@ -5,6 +5,7 @@ grafana-data/
 loki-data/
 prometheus/ha_token
 alloy/ha_token
+alloy/snmp_auth.yml
 prometheus-data/
 *.swp
 *~

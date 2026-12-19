@@ -1,16 +1,19 @@
 services:
   alloy:
-    image: grafana/alloy:v1.6.1
+    image: grafana/alloy:v1.21.3
     container_name: alloy
     restart: unless-stopped
     command:
       - run
+      # `raw` syslog (the SG2008 switches, #363) is an experimental format.
+      - --stability.level=experimental
       - --server.http.listen-addr=0.0.0.0:12345
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     ports:
       - "3100:3100"   # Loki push receiver (claytonia cr-loki.sh + workstation claude-cost-export)
       - "1514:1514"   # Syslog (RFC 5424 over TCP) from the Synology SRM mesh primary
+      - "514:1515/udp" # Syslog (UDP) from the SG2008 switches sw1-sw3, which send to 514
       - "12345:12345" # Alloy debug UI (http://<host>:12345)
     volumes:
       # Mount the whole alloy/ dir (not individual files) so a git-driven

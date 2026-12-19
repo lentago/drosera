@@ -1,0 +1,8 @@
+# SNMP auth for the SG2008 switches (sw1, sw2, sw3; #363).
+# Copy to alloy/snmp_auth.yml (gitignored) on the LXC and set the read-only
+# v2c community configured on the switches. prometheus.exporter.snmp merges this
+# file into its embedded modules; the targets in config.alloy name the auth.
+auths:
+  lentago_switches:
+    community: REPLACE_WITH_THE_READ_ONLY_COMMUNITY
+    version: 2

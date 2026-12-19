@@ -373,6 +373,7 @@ alloy/
   config.alloy                 # Alloy collector config (scrape + push + receive)
   blackbox.yml                 # blackbox prober module definitions
   ha_token.example             # template; real ha_token is gitignored
+  snmp_auth.yml.example        # template; real snmp_auth.yml (the switches' SNMP community) is gitignored
 alloy-host/                    # gitops deploy for the central Alloy on the LXC
   gitops-pull.sh               # 5-min pull + validate + reload-on-drift
   alloy-gitops.{service,timer} # systemd units (bootstrap-only)
@@ -491,6 +492,8 @@ done
 # On the LXC (or any host with docker), in this repo:
 cp alloy/ha_token.example alloy/ha_token
 $EDITOR alloy/ha_token             # paste your HA long-lived access token (no trailing newline — use printf '%s' "<token>" > alloy/ha_token to be safe)
+cp alloy/snmp_auth.yml.example alloy/snmp_auth.yml
+$EDITOR alloy/snmp_auth.yml        # set the switches' read-only SNMP community; Alloy will not load the config without this file
 docker compose up -d
 docker compose logs -f alloy       # confirm "remote_write succeeded" etc.
 open http://<lxc-ip>:12345         # Alloy debug UI
