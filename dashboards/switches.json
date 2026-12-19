@@ -276,7 +276,7 @@
       "gridPos": {
         "x": 0,
         "y": 6,
-        "w": 15,
+        "w": 13,
         "h": 11
       },
       "datasource": {
@@ -300,8 +300,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "text",
+                "color": "green",
                 "value": null
+              },
+              {
+                "color": "red",
+                "value": 2
               }
             ]
           },
@@ -311,12 +315,10 @@
               "options": {
                 "1": {
                   "text": "up",
-                  "color": "green",
                   "index": 0
                 },
                 "2": {
                   "text": "down",
-                  "color": "red",
                   "index": 1
                 }
               }
@@ -352,9 +354,9 @@
       "title": "All ports",
       "description": "Negotiated speed in Mb/s for every physical port; 0 means no link. Label is the port description set on the switch.",
       "gridPos": {
-        "x": 15,
+        "x": 13,
         "y": 6,
-        "w": 9,
+        "w": 11,
         "h": 11
       },
       "datasource": {
