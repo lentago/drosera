@@ -63,6 +63,10 @@ locals {
       uid  = "firewalla-wifi-mesh"
       file = "wifi-mesh.json"
     }
+    switches = {
+      uid  = "firewalla-switches"
+      file = "switches.json"
+    }
   }
 
   # Read each dashboard JSON file and rewrite datasource UIDs in one pass.
