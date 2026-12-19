@@ -392,6 +392,7 @@ dashboards/                    # source of truth for Grafana dashboard JSON
                                #   + collapsed "By repo" row: one Graphviz stage strip per repo (grafana-graphviz-panel)
   github-actions.json          # GitHub — Actions: fleet-wide run history, failures, durations, queue time (Actions feed, #234)
   wifi-mesh.json               # On-prem — Wi-Fi Mesh: Synology SRM mesh (srm-exporter + srm_syslog, #343)
+  switches.json                # On-prem — Switches: the SG2008 switches (SNMP + switch_syslog, #363, #365)
 terraform/                     # manages Cloud-side resources
   *.tf                         # incl. datasources.tf (solidago-cloudwatch) and
                                 # alerts.tf (site probe + Loki ingest-absence +
