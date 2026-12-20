@@ -28,10 +28,10 @@
       "id": 1,
       "type": "tamirsuliman-weathermap-panel",
       "title": "Network map",
-      "description": "Wired and Wi-Fi layout with live traffic. Switch links read the TP-Link switches' SNMP port counters (3-minute rate) and turn red when the port has no link. A node's border turns red when the device stops answering. Names under switch ports are the port descriptions set on the switch, read on every refresh. A link with no reading shows n/a, and a link or node whose status reading is missing turns red. Wi-Fi links are the summed radio traffic of each access point. The Internet, Firewalla to Office-AP and Office-AP to Upstairs-AP links show up or down only: nothing in Grafana measures their traffic.",
+      "description": "Wired and Wi-Fi layout with live traffic. Switch links read the TP-Link switches' SNMP port counters (3-minute rate) and turn red when the port has no link. A node's border turns red when the device stops answering. Names under switch ports are the port descriptions set on the switch, read on every refresh. A link with no reading shows n/a, and a link or node whose status reading is missing turns red. Wi-Fi links are the summed radio traffic of each access point. The links on the Firewalla's own ports (Internet on eth0, eth1, Office-AP on eth3) read the Firewalla's kernel port counters, which it pushes to Loki once a minute. The Office-AP to Upstairs-AP link shows up or down only: nothing measures its traffic.",
       "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
+        "type": "datasource",
+        "uid": "-- Mixed --"
       },
       "gridPos": {
         "h": 22,
@@ -183,6 +183,54 @@
           "editorMode": "code",
           "range": true,
           "instant": false
+        },
+        {
+          "refId": "M",
+          "expr": "sum by (iface) (rate_counter({log_source=\"firewalla_interfaces\"} | json iface=\"iface\", v=\"rx_bytes\" | unwrap v [3m])) * 8",
+          "legendFormat": "firewalla {{iface}} rx",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "step": "1m"
+        },
+        {
+          "refId": "N",
+          "expr": "sum by (iface) (rate_counter({log_source=\"firewalla_interfaces\"} | json iface=\"iface\", v=\"tx_bytes\" | unwrap v [3m])) * 8",
+          "legendFormat": "firewalla {{iface}} tx",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "step": "1m"
+        },
+        {
+          "refId": "O",
+          "expr": "max by (iface) (last_over_time({log_source=\"firewalla_interfaces\"} | json iface=\"iface\", v=\"speed_mbps\" | unwrap v [5m])) * 1e6",
+          "legendFormat": "firewalla {{iface}} speed",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "step": "1m"
+        },
+        {
+          "refId": "P",
+          "expr": "max by (iface) (last_over_time({log_source=\"firewalla_interfaces\"} | json iface=\"iface\", v=\"carrier\" | unwrap v [5m]))",
+          "legendFormat": "firewalla {{iface}} up",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "queryType": "range",
+          "step": "1m"
         }
       ],
       "options": {
@@ -265,7 +313,7 @@
                   "numFilledLinks": 0
                 },
                 "2": {
-                  "numLinks": 0,
+                  "numLinks": 1,
                   "numFilledLinks": 0
                 },
                 "3": {
@@ -546,6 +594,62 @@
               "nodeIcon": {
                 "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone-2.svg",
                 "name": "smart-phone-2",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-fw_eth1",
+              "position": [
+                540,
+                330
+              ],
+              "label": "eth1 client",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
                 "size": {
                   "width": 34,
                   "height": 34
@@ -1328,7 +1432,7 @@
                       "numFilledLinks": 0
                     },
                     "2": {
-                      "numLinks": 0,
+                      "numLinks": 1,
                       "numFilledLinks": 0
                     },
                     "3": {
@@ -1375,19 +1479,20 @@
               "sides": {
                 "A": {
                   "bandwidth": 0,
-                  "bandwidthQuery": null,
-                  "query": null,
+                  "bandwidthQuery": "firewalla eth0 speed",
+                  "query": "firewalla eth0 rx",
                   "labelOffset": 55,
                   "anchor": 2,
                   "dashboardLink": ""
                 },
                 "Z": {
                   "bandwidth": 0,
-                  "bandwidthQuery": null,
-                  "query": null,
+                  "bandwidthQuery": "firewalla eth0 speed",
+                  "query": "firewalla eth0 tx",
                   "labelOffset": 55,
                   "anchor": 1,
-                  "dashboardLink": ""
+                  "dashboardLink": "",
+                  "portLabel": "eth0"
                 }
               },
               "units": "bps",
@@ -1399,8 +1504,7 @@
               "stroke": 6,
               "showThroughputPercentage": false,
               "statusQuery": "internet reachable",
-              "statusDownColor": "#e02f44",
-              "singleDirection": true
+              "statusDownColor": "#e02f44"
             },
             {
               "id": "link-fw-ap",
@@ -1422,7 +1526,7 @@
                       "numFilledLinks": 0
                     },
                     "2": {
-                      "numLinks": 0,
+                      "numLinks": 1,
                       "numFilledLinks": 0
                     },
                     "3": {
@@ -1538,8 +1642,8 @@
               "sides": {
                 "A": {
                   "bandwidth": 0,
-                  "bandwidthQuery": "Office-AP lp1 speed",
-                  "query": null,
+                  "bandwidthQuery": "firewalla eth3 speed",
+                  "query": "firewalla eth3 tx",
                   "labelOffset": 55,
                   "anchor": 3,
                   "dashboardLink": "",
@@ -1547,8 +1651,8 @@
                 },
                 "Z": {
                   "bandwidth": 0,
-                  "bandwidthQuery": "Office-AP lp1 speed",
-                  "query": null,
+                  "bandwidthQuery": "firewalla eth3 speed",
+                  "query": "firewalla eth3 rx",
                   "labelOffset": 55,
                   "anchor": 1,
                   "dashboardLink": ""
@@ -1562,9 +1666,158 @@
               },
               "stroke": 6,
               "showThroughputPercentage": false,
-              "statusQuery": "Office-AP lp1 link",
-              "statusDownColor": "#e02f44",
-              "singleDirection": true
+              "statusQuery": "firewalla eth3 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-fw-eth1",
+              "nodes": [
+                {
+                  "id": "node-fw",
+                  "position": [
+                    540,
+                    185
+                  ],
+                  "label": "Firewalla",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/firewall.svg",
+                    "name": "firewall",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "firewalla reachable",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15
+                },
+                {
+                  "id": "node-fw_eth1",
+                  "position": [
+                    540,
+                    330
+                  ],
+                  "label": "eth1 client",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "firewalla eth1 speed",
+                  "query": "firewalla eth1 tx",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": "",
+                  "portLabel": "eth1"
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "firewalla eth1 speed",
+                  "query": "firewalla eth1 rx",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "firewalla eth1 up",
+              "statusDownColor": "#e02f44"
             },
             {
               "id": "link-ap-ap",
@@ -2070,7 +2323,7 @@
                       "numFilledLinks": 0
                     },
                     "2": {
-                      "numLinks": 0,
+                      "numLinks": 1,
                       "numFilledLinks": 0
                     },
                     "3": {
