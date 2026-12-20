@@ -86,7 +86,7 @@ repo-secret pattern:
 
 | Secret | Feeds | What it must be |
 |---|---|---|
-| `TF_VAR_GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | `TF_VAR_grafana_cloud_access_policy_token` | A Grafana **Cloud access policy** token with `stack-plugins:read`, `stack-plugins:write`, `stack-plugins:delete`. Backs `grafana_cloud_plugin_installation.axiom`. |
+| `TF_VAR_GRAFANA_CLOUD_ACCESS_POLICY_TOKEN` | `TF_VAR_grafana_cloud_access_policy_token` | A Grafana **Cloud access policy** token with `stack-plugins:read`, `stack-plugins:write`, `stack-plugins:delete`. Backs every `grafana_cloud_plugin_installation` in `plugins.tf` (Axiom, Graphviz, Network Weathermap NG). |
 
 Their Axiom datasource in [`datasources.tf`](datasources.tf) needs no secret here. Its token,
 `cjp-solidago-alb-query` (query on `cjp-solidago-alb` only), is read from betula's state, the

@@ -67,6 +67,10 @@ locals {
       uid  = "firewalla-switches"
       file = "switches.json"
     }
+    network_map = {
+      uid  = "firewalla-network-map"
+      file = "network-map.json"
+    }
   }
 
   # Read each dashboard JSON file and rewrite datasource UIDs in one pass.

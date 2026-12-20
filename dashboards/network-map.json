@@ -1,0 +1,4276 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [
+    {
+      "title": "Switches",
+      "type": "link",
+      "url": "/d/firewalla-switches",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false
+    },
+    {
+      "title": "Wi-Fi mesh",
+      "type": "link",
+      "url": "/d/firewalla-wifi-mesh",
+      "icon": "dashboard",
+      "targetBlank": false,
+      "keepTime": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "tamirsuliman-weathermap-panel",
+      "title": "Network map",
+      "description": "Wired and Wi-Fi layout with live traffic. Switch links read the TP-Link switches' SNMP port counters (3-minute rate) and turn red when the port has no link. A node's border turns red when the device stops answering. Names under switch ports are the port descriptions set on the switch, read on every refresh. A link with no reading shows n/a, and a link or node whose status reading is missing turns red. Wi-Fi links are the summed radio traffic of each access point. The Internet, Firewalla to Office-AP and Office-AP to Upstairs-AP links show up or down only: nothing in Grafana measures their traffic.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 22,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "label_replace(rate(ifHCOutOctets{job=~\"integrations/snmp/.*\", ifName=~\"gigabitEthernet.*\", ifAlias!=\"\"}[3m]) * 8, \"port\", \"$1\", \"ifName\", \".*/(\\\\d+)$\")",
+          "legendFormat": "{{instance}} p{{port}} out",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "B",
+          "expr": "label_replace(rate(ifHCInOctets{job=~\"integrations/snmp/.*\", ifName=~\"gigabitEthernet.*\", ifAlias!=\"\"}[3m]) * 8, \"port\", \"$1\", \"ifName\", \".*/(\\\\d+)$\")",
+          "legendFormat": "{{instance}} p{{port}} in",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "C",
+          "expr": "label_replace(ifOperStatus{job=~\"integrations/snmp/.*\", ifName=~\"gigabitEthernet.*\", ifAlias!=\"\"} == bool 1, \"port\", \"$1\", \"ifName\", \".*/(\\\\d+)$\")",
+          "legendFormat": "{{instance}} p{{port}} up",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "D",
+          "expr": "label_replace(ifHighSpeed{job=~\"integrations/snmp/.*\", ifName=~\"gigabitEthernet.*\", ifAlias!=\"\"} * 1e6, \"port\", \"$1\", \"ifName\", \".*/(\\\\d+)$\")",
+          "legendFormat": "{{instance}} p{{port}} speed",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "E",
+          "expr": "up{job=~\"integrations/snmp/.*\"}",
+          "legendFormat": "{{instance}} snmp",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "F",
+          "expr": "sum by (node, direction) (srm_mesh_radio_rate_bytes_per_second and on (node, band) (srm_mesh_radio_channel > 0)) * 8",
+          "legendFormat": "{{node}} wifi {{direction}}",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "G",
+          "expr": "srm_mesh_node_online",
+          "legendFormat": "{{node}} online",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "H",
+          "expr": "srm_mesh_node_connected_devices",
+          "legendFormat": "{{node}} clients",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "I",
+          "expr": "srm_mesh_port_link_up",
+          "legendFormat": "{{node}} {{port}} link",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "J",
+          "expr": "srm_mesh_port_speed_bytes_per_second * 8",
+          "legendFormat": "{{node}} {{port}} speed",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "K",
+          "expr": "probe_success{job=\"integrations/blackbox/firewalla\"}",
+          "legendFormat": "firewalla reachable",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        },
+        {
+          "refId": "L",
+          "expr": "probe_success{job=\"integrations/blackbox/grafana-cloud\"}",
+          "legendFormat": "internet reachable",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "editorMode": "code",
+          "range": true,
+          "instant": false
+        }
+      ],
+      "options": {
+        "weathermap": {
+          "version": 14,
+          "id": "lentago-network-map",
+          "nodes": [
+            {
+              "id": "node-internet",
+              "position": [
+                540,
+                60
+              ],
+              "label": "Internet",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/cloud.svg",
+                "name": "cloud",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "fontBold": true,
+              "fontSize": 15
+            },
+            {
+              "id": "node-fw",
+              "position": [
+                540,
+                185
+              ],
+              "label": "Firewalla",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/firewall.svg",
+                "name": "firewall",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "firewalla reachable",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15
+            },
+            {
+              "id": "node-ap_office",
+              "position": [
+                270,
+                330
+              ],
+              "label": "Office-AP",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-router.svg",
+                "name": "wireless-router",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "Office-AP online",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15,
+              "dashboardLink": "/d/firewalla-wifi-mesh",
+              "openInSameTab": false,
+              "tooltipMetrics": [
+                {
+                  "label": "Wi-Fi clients",
+                  "query": "Office-AP clients",
+                  "units": "none"
+                }
+              ]
+            },
+            {
+              "id": "node-ap_up",
+              "position": [
+                110,
+                490
+              ],
+              "label": "Upstairs-AP",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-access-point.svg",
+                "name": "wireless-access-point",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "Upstairs-AP online",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15,
+              "dashboardLink": "/d/firewalla-wifi-mesh",
+              "openInSameTab": false,
+              "tooltipMetrics": [
+                {
+                  "label": "Wi-Fi clients",
+                  "query": "Upstairs-AP clients",
+                  "units": "none"
+                }
+              ]
+            },
+            {
+              "id": "node-wifi_office",
+              "position": [
+                330,
+                490
+              ],
+              "label": "Wi-Fi · $office_clients clients",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
+                "name": "smart-phone",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-wifi_up",
+              "position": [
+                110,
+                630
+              ],
+              "label": "Wi-Fi · $upstairs_clients clients",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
+                "name": "smart-phone",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw1",
+              "position": [
+                820,
+                330
+              ],
+              "label": "sw1",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 5,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                "name": "switch",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "sw1 snmp",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15,
+              "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+              "openInSameTab": false
+            },
+            {
+              "id": "node-sw2",
+              "position": [
+                1360,
+                330
+              ],
+              "label": "sw2",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 4,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                "name": "switch",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "sw2 snmp",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15,
+              "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+              "openInSameTab": false
+            },
+            {
+              "id": "node-sw3",
+              "position": [
+                1360,
+                185
+              ],
+              "label": "sw3",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                "name": "switch",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false,
+              "statusQuery": "sw3 snmp",
+              "nodeStatusColorTarget": "border",
+              "fontBold": true,
+              "fontSize": 15,
+              "dashboardLink": "/d/firewalla-switches?var-switch=sw3",
+              "openInSameTab": false
+            },
+            {
+              "id": "node-sw1p1",
+              "position": [
+                560,
+                490
+              ],
+              "label": "$sw1p1",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw1p3",
+              "position": [
+                690,
+                490
+              ],
+              "label": "$sw1p3",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw1p4",
+              "position": [
+                820,
+                490
+              ],
+              "label": "$sw1p4",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw1p5",
+              "position": [
+                950,
+                490
+              ],
+              "label": "$sw1p5",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw1p6",
+              "position": [
+                1080,
+                490
+              ],
+              "label": "$sw1p6",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw2p2",
+              "position": [
+                1180,
+                630
+              ],
+              "label": "$sw2p2",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw2p3",
+              "position": [
+                1300,
+                630
+              ],
+              "label": "$sw2p3",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw2p4",
+              "position": [
+                1420,
+                630
+              ],
+              "label": "$sw2p4",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            },
+            {
+              "id": "node-sw2p5",
+              "position": [
+                1540,
+                630
+              ],
+              "label": "$sw2p5",
+              "anchors": {
+                "0": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "1": {
+                  "numLinks": 1,
+                  "numFilledLinks": 0
+                },
+                "2": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "3": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                },
+                "4": {
+                  "numLinks": 0,
+                  "numFilledLinks": 0
+                }
+              },
+              "useConstantSpacing": false,
+              "compactVerticalLinks": false,
+              "padding": {
+                "vertical": 6,
+                "horizontal": 12
+              },
+              "colors": {
+                "font": "#e6e8ee",
+                "background": "#22252b",
+                "border": "#5a6170",
+                "statusDown": "#e02f44"
+              },
+              "nodeIcon": {
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                "name": "server",
+                "size": {
+                  "width": 34,
+                  "height": 34
+                },
+                "padding": {
+                  "vertical": 2,
+                  "horizontal": 0
+                },
+                "drawInside": false
+              },
+              "isConnection": false
+            }
+          ],
+          "links": [
+            {
+              "id": "link-wan",
+              "nodes": [
+                {
+                  "id": "node-internet",
+                  "position": [
+                    540,
+                    60
+                  ],
+                  "label": "Internet",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/cloud.svg",
+                    "name": "cloud",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "fontBold": true,
+                  "fontSize": 15
+                },
+                {
+                  "id": "node-fw",
+                  "position": [
+                    540,
+                    185
+                  ],
+                  "label": "Firewalla",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/firewall.svg",
+                    "name": "firewall",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "firewalla reachable",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "internet reachable",
+              "statusDownColor": "#e02f44",
+              "singleDirection": true
+            },
+            {
+              "id": "link-fw-ap",
+              "nodes": [
+                {
+                  "id": "node-fw",
+                  "position": [
+                    540,
+                    185
+                  ],
+                  "label": "Firewalla",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/firewall.svg",
+                    "name": "firewall",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "firewalla reachable",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15
+                },
+                {
+                  "id": "node-ap_office",
+                  "position": [
+                    270,
+                    330
+                  ],
+                  "label": "Office-AP",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-router.svg",
+                    "name": "wireless-router",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "Office-AP online",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-wifi-mesh",
+                  "openInSameTab": false,
+                  "tooltipMetrics": [
+                    {
+                      "label": "Wi-Fi clients",
+                      "query": "Office-AP clients",
+                      "units": "none"
+                    }
+                  ]
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "Office-AP lp1 speed",
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 3,
+                  "dashboardLink": "",
+                  "portLabel": "eth3"
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "Office-AP lp1 speed",
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "Office-AP lp1 link",
+              "statusDownColor": "#e02f44",
+              "singleDirection": true
+            },
+            {
+              "id": "link-ap-ap",
+              "nodes": [
+                {
+                  "id": "node-ap_office",
+                  "position": [
+                    270,
+                    330
+                  ],
+                  "label": "Office-AP",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-router.svg",
+                    "name": "wireless-router",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "Office-AP online",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-wifi-mesh",
+                  "openInSameTab": false,
+                  "tooltipMetrics": [
+                    {
+                      "label": "Wi-Fi clients",
+                      "query": "Office-AP clients",
+                      "units": "none"
+                    }
+                  ]
+                },
+                {
+                  "id": "node-ap_up",
+                  "position": [
+                    110,
+                    490
+                  ],
+                  "label": "Upstairs-AP",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-access-point.svg",
+                    "name": "wireless-access-point",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "Upstairs-AP online",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-wifi-mesh",
+                  "openInSameTab": false,
+                  "tooltipMetrics": [
+                    {
+                      "label": "Wi-Fi clients",
+                      "query": "Upstairs-AP clients",
+                      "units": "none"
+                    }
+                  ]
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "Upstairs-AP wp1 speed",
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 3,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "Upstairs-AP wp1 speed",
+                  "query": null,
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "Upstairs-AP online",
+              "statusDownColor": "#e02f44",
+              "singleDirection": true
+            },
+            {
+              "id": "link-wifi-office",
+              "nodes": [
+                {
+                  "id": "node-ap_office",
+                  "position": [
+                    270,
+                    330
+                  ],
+                  "label": "Office-AP",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-router.svg",
+                    "name": "wireless-router",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "Office-AP online",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-wifi-mesh",
+                  "openInSameTab": false,
+                  "tooltipMetrics": [
+                    {
+                      "label": "Wi-Fi clients",
+                      "query": "Office-AP clients",
+                      "units": "none"
+                    }
+                  ]
+                },
+                {
+                  "id": "node-wifi_office",
+                  "position": [
+                    330,
+                    490
+                  ],
+                  "label": "Wi-Fi · $office_clients clients",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
+                    "name": "smart-phone",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": "Office-AP wifi tx",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": "Office-AP wifi rx",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false
+            },
+            {
+              "id": "link-wifi-up",
+              "nodes": [
+                {
+                  "id": "node-ap_up",
+                  "position": [
+                    110,
+                    490
+                  ],
+                  "label": "Upstairs-AP",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/wireless-access-point.svg",
+                    "name": "wireless-access-point",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "Upstairs-AP online",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-wifi-mesh",
+                  "openInSameTab": false,
+                  "tooltipMetrics": [
+                    {
+                      "label": "Wi-Fi clients",
+                      "query": "Upstairs-AP clients",
+                      "units": "none"
+                    }
+                  ]
+                },
+                {
+                  "id": "node-wifi_up",
+                  "position": [
+                    110,
+                    630
+                  ],
+                  "label": "Wi-Fi · $upstairs_clients clients",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
+                    "name": "smart-phone",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": "Upstairs-AP wifi tx",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": null,
+                  "query": "Upstairs-AP wifi rx",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": ""
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false
+            },
+            {
+              "id": "link-fw-sw1",
+              "nodes": [
+                {
+                  "id": "node-fw",
+                  "position": [
+                    540,
+                    185
+                  ],
+                  "label": "Firewalla",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/firewall.svg",
+                    "name": "firewall",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "firewalla reachable",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15
+                },
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p8 speed",
+                  "query": "sw1 p8 in",
+                  "labelOffset": 55,
+                  "anchor": 4,
+                  "dashboardLink": "",
+                  "portLabel": "eth2"
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p8 speed",
+                  "query": "sw1 p8 out",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p8"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p8 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1-sw2",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p7 speed",
+                  "query": "sw1 p7 out",
+                  "labelOffset": 55,
+                  "anchor": 4,
+                  "dashboardLink": "",
+                  "portLabel": "p7"
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p7 speed",
+                  "query": "sw2 p7 out",
+                  "labelOffset": 55,
+                  "anchor": 3,
+                  "dashboardLink": "",
+                  "portLabel": "p7"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p7 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw2-sw3",
+              "nodes": [
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw3",
+                  "position": [
+                    1360,
+                    185
+                  ],
+                  "label": "sw3",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw3 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw3",
+                  "openInSameTab": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p8 speed",
+                  "query": "sw2 p8 out",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p8"
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p8 speed",
+                  "query": "sw3 p8 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": "",
+                  "portLabel": "p8"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 6,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw2 p8 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1p1",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw1p1",
+                  "position": [
+                    560,
+                    490
+                  ],
+                  "label": "$sw1p1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p1 speed",
+                  "query": "sw1 p1 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p1 speed",
+                  "query": "sw1 p1 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p1"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p1 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1p3",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw1p3",
+                  "position": [
+                    690,
+                    490
+                  ],
+                  "label": "$sw1p3",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p3 speed",
+                  "query": "sw1 p3 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p3 speed",
+                  "query": "sw1 p3 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p3"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p3 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1p4",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw1p4",
+                  "position": [
+                    820,
+                    490
+                  ],
+                  "label": "$sw1p4",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p4 speed",
+                  "query": "sw1 p4 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p4 speed",
+                  "query": "sw1 p4 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p4"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p4 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1p5",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw1p5",
+                  "position": [
+                    950,
+                    490
+                  ],
+                  "label": "$sw1p5",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p5 speed",
+                  "query": "sw1 p5 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p5 speed",
+                  "query": "sw1 p5 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p5"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p5 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw1p6",
+              "nodes": [
+                {
+                  "id": "node-sw1",
+                  "position": [
+                    820,
+                    330
+                  ],
+                  "label": "sw1",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 5,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw1 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw1",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw1p6",
+                  "position": [
+                    1080,
+                    490
+                  ],
+                  "label": "$sw1p6",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p6 speed",
+                  "query": "sw1 p6 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw1 p6 speed",
+                  "query": "sw1 p6 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p6"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw1 p6 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw2p2",
+              "nodes": [
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw2p2",
+                  "position": [
+                    1180,
+                    630
+                  ],
+                  "label": "$sw2p2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p2 speed",
+                  "query": "sw2 p2 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p2 speed",
+                  "query": "sw2 p2 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p2"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw2 p2 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw2p3",
+              "nodes": [
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw2p3",
+                  "position": [
+                    1300,
+                    630
+                  ],
+                  "label": "$sw2p3",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p3 speed",
+                  "query": "sw2 p3 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p3 speed",
+                  "query": "sw2 p3 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p3"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw2 p3 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw2p4",
+              "nodes": [
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw2p4",
+                  "position": [
+                    1420,
+                    630
+                  ],
+                  "label": "$sw2p4",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p4 speed",
+                  "query": "sw2 p4 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p4 speed",
+                  "query": "sw2 p4 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p4"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw2 p4 up",
+              "statusDownColor": "#e02f44"
+            },
+            {
+              "id": "link-sw2p5",
+              "nodes": [
+                {
+                  "id": "node-sw2",
+                  "position": [
+                    1360,
+                    330
+                  ],
+                  "label": "sw2",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 4,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/switch.svg",
+                    "name": "switch",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false,
+                  "statusQuery": "sw2 snmp",
+                  "nodeStatusColorTarget": "border",
+                  "fontBold": true,
+                  "fontSize": 15,
+                  "dashboardLink": "/d/firewalla-switches?var-switch=sw2",
+                  "openInSameTab": false
+                },
+                {
+                  "id": "node-sw2p5",
+                  "position": [
+                    1540,
+                    630
+                  ],
+                  "label": "$sw2p5",
+                  "anchors": {
+                    "0": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "1": {
+                      "numLinks": 1,
+                      "numFilledLinks": 0
+                    },
+                    "2": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "3": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    },
+                    "4": {
+                      "numLinks": 0,
+                      "numFilledLinks": 0
+                    }
+                  },
+                  "useConstantSpacing": false,
+                  "compactVerticalLinks": false,
+                  "padding": {
+                    "vertical": 6,
+                    "horizontal": 12
+                  },
+                  "colors": {
+                    "font": "#e6e8ee",
+                    "background": "#22252b",
+                    "border": "#5a6170",
+                    "statusDown": "#e02f44"
+                  },
+                  "nodeIcon": {
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/server.svg",
+                    "name": "server",
+                    "size": {
+                      "width": 34,
+                      "height": 34
+                    },
+                    "padding": {
+                      "vertical": 2,
+                      "horizontal": 0
+                    },
+                    "drawInside": false
+                  },
+                  "isConnection": false
+                }
+              ],
+              "sides": {
+                "A": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p5 speed",
+                  "query": "sw2 p5 out",
+                  "labelOffset": 55,
+                  "anchor": 2,
+                  "dashboardLink": ""
+                },
+                "Z": {
+                  "bandwidth": 0,
+                  "bandwidthQuery": "sw2 p5 speed",
+                  "query": "sw2 p5 in",
+                  "labelOffset": 55,
+                  "anchor": 1,
+                  "dashboardLink": "",
+                  "portLabel": "p5"
+                }
+              },
+              "units": "bps",
+              "arrows": {
+                "width": 7,
+                "height": 9,
+                "offset": 2
+              },
+              "stroke": 5,
+              "showThroughputPercentage": false,
+              "statusQuery": "sw2 p5 up",
+              "statusDownColor": "#e02f44"
+            }
+          ],
+          "scale": [
+            {
+              "percent": 0,
+              "color": "#5b6b7f"
+            },
+            {
+              "percent": 10000,
+              "color": "#5794f2"
+            },
+            {
+              "percent": 1000000,
+              "color": "#73bf69"
+            },
+            {
+              "percent": 10000000,
+              "color": "#fade2a"
+            },
+            {
+              "percent": 100000000,
+              "color": "#ff9830"
+            },
+            {
+              "percent": 500000000,
+              "color": "#e02f44"
+            }
+          ],
+          "settings": {
+            "link": {
+              "spacing": {
+                "horizontal": 10,
+                "vertical": 5
+              },
+              "stroke": {
+                "color": "#4a5160"
+              },
+              "label": {
+                "background": "#181b1f",
+                "border": "#3a404c",
+                "font": "#d8dbe2"
+              },
+              "showAllWithPercentage": false,
+              "defaultUnits": "bps",
+              "linkDecimals": 1,
+              "valueMappingMode": "last",
+              "labelCollision": true
+            },
+            "animation": {
+              "enabled": true,
+              "respectReducedMotion": true,
+              "maxAnimatedLinks": 40,
+              "pauseInEditMode": true,
+              "showLegend": false
+            },
+            "fontSizing": {
+              "node": 13,
+              "link": 10
+            },
+            "colorScaleMode": "value",
+            "panel": {
+              "backgroundColor": "#111217",
+              "showTimestamp": true,
+              "panelSize": {
+                "width": 1640,
+                "height": 700
+              },
+              "zoomScale": 0,
+              "offset": {
+                "x": 0,
+                "y": 0
+              },
+              "grid": {
+                "enabled": false,
+                "size": 10,
+                "guidesEnabled": false
+              }
+            },
+            "tooltip": {
+              "fontSize": 11,
+              "textColor": "#d8dbe2",
+              "backgroundColor": "#1a1b1f",
+              "inboundColor": "#73bf69",
+              "outboundColor": "#fade2a",
+              "scaleToBandwidth": false
+            },
+            "scale": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "size": {
+                "width": 46,
+                "height": 190
+              },
+              "title": "Traffic",
+              "fontSizing": {
+                "title": 13,
+                "threshold": 11
+              },
+              "scaleUnit": "bps"
+            }
+          }
+        }
+      },
+      "pluginVersion": "1.7.0"
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 39,
+  "tags": [
+    "onprem",
+    "network",
+    "weathermap"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "office_clients",
+        "label": "Office-AP clients",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(srm_mesh_node_connected_devices{node=\"Office-AP\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(srm_mesh_node_connected_devices{node=\"Office-AP\"})",
+          "refId": "office_clients"
+        },
+        "regex": "/\\}\\s+(\\d+)\\s/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "upstairs_clients",
+        "label": "Upstairs-AP clients",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(srm_mesh_node_connected_devices{node=\"Upstairs-AP\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(srm_mesh_node_connected_devices{node=\"Upstairs-AP\"})",
+          "refId": "upstairs_clients"
+        },
+        "regex": "/\\}\\s+(\\d+)\\s/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw1p1",
+        "label": "sw1 port 1",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"})",
+          "refId": "sw1p1"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw1p3",
+        "label": "sw1 port 3",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"})",
+          "refId": "sw1p3"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw1p4",
+        "label": "sw1 port 4",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"})",
+          "refId": "sw1p4"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw1p5",
+        "label": "sw1 port 5",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"})",
+          "refId": "sw1p5"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw1p6",
+        "label": "sw1 port 6",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"})",
+          "refId": "sw1p6"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw2p2",
+        "label": "sw2 port 2",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"})",
+          "refId": "sw2p2"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw2p3",
+        "label": "sw2 port 3",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"})",
+          "refId": "sw2p3"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw2p4",
+        "label": "sw2 port 4",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"})",
+          "refId": "sw2p4"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      },
+      {
+        "name": "sw2p5",
+        "label": "sw2 port 5",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"})",
+        "query": {
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"})",
+          "refId": "sw2p5"
+        },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
+        "refresh": 2,
+        "hide": 2,
+        "includeAll": false,
+        "multi": false,
+        "options": [],
+        "sort": 0,
+        "current": {}
+      }
+    ]
+  },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "On-prem — Network map",
+  "uid": "firewalla-network-map",
+  "version": 1
+}
