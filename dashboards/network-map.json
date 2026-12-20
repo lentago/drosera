@@ -232,8 +232,8 @@
                 "statusDown": "#e02f44"
               },
               "nodeIcon": {
-                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/cloud.svg",
-                "name": "cloud",
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/web-service.svg",
+                "name": "web-service",
                 "size": {
                   "width": 34,
                   "height": 34
@@ -488,8 +488,8 @@
                 "statusDown": "#e02f44"
               },
               "nodeIcon": {
-                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
-                "name": "smart-phone",
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone-2.svg",
+                "name": "smart-phone-2",
                 "size": {
                   "width": 34,
                   "height": 34
@@ -544,8 +544,8 @@
                 "statusDown": "#e02f44"
               },
               "nodeIcon": {
-                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
-                "name": "smart-phone",
+                "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone-2.svg",
+                "name": "smart-phone-2",
                 "size": {
                   "width": 34,
                   "height": 34
@@ -1295,8 +1295,8 @@
                     "statusDown": "#e02f44"
                   },
                   "nodeIcon": {
-                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/cloud.svg",
-                    "name": "cloud",
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/web-service.svg",
+                    "name": "web-service",
                     "size": {
                       "width": 34,
                       "height": 34
@@ -1852,8 +1852,8 @@
                     "statusDown": "#e02f44"
                   },
                   "nodeIcon": {
-                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
-                    "name": "smart-phone",
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone-2.svg",
+                    "name": "smart-phone-2",
                     "size": {
                       "width": 34,
                       "height": 34
@@ -2008,8 +2008,8 @@
                     "statusDown": "#e02f44"
                   },
                   "nodeIcon": {
-                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone.svg",
-                    "name": "smart-phone",
+                    "src": "public/plugins/tamirsuliman-weathermap-panel/icons/networking/smart-phone-2.svg",
+                    "name": "smart-phone-2",
                     "size": {
                       "width": 34,
                       "height": 34
