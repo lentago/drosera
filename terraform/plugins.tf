@@ -72,3 +72,22 @@ resource "grafana_cloud_plugin_installation" "graphviz" {
   slug       = "grafana-graphviz-panel"
   version    = "0.0.7"
 }
+
+# Network Weathermap NG (community-signed panel), used by On-prem — Network map
+# (#369): nodes and links placed by hand, links coloured from the switch and
+# mesh metrics. It is the maintained continuation of the archived
+# knightss27-weathermap-panel and needs Grafana >= 11.
+#
+# The pin is the newest version in the Grafana plugin catalogue, which is what
+# Cloud can install; the project's GitHub releases run ahead of it (1.8.x on
+# 2026-12-19), so read the catalogue, not GitHub, before bumping. The dashboard
+# JSON uses only options that exist in this version. The same "pin what Cloud
+# reports" rule as the Axiom entry applies if a plan ever shows a forced
+# replacement here.
+resource "grafana_cloud_plugin_installation" "weathermap" {
+  provider = grafana.cloud
+
+  stack_slug = var.grafana_stack_slug
+  slug       = "tamirsuliman-weathermap-panel"
+  version    = "1.7.0"
+}
