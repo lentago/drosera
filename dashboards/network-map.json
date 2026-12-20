@@ -28,7 +28,7 @@
       "id": 1,
       "type": "tamirsuliman-weathermap-panel",
       "title": "Network map",
-      "description": "Wired and Wi-Fi layout with live traffic. Switch links read the TP-Link switches' SNMP port counters (3-minute rate) and turn red when the port has no link. A node's border turns red when the device stops answering. Names under switch ports are the port descriptions set on the switch, read at load time. Wi-Fi links are the summed radio traffic of each access point. The Internet, Firewalla to Office-AP and Office-AP to Upstairs-AP links show up or down only: nothing in Grafana measures their traffic.",
+      "description": "Wired and Wi-Fi layout with live traffic. Switch links read the TP-Link switches' SNMP port counters (3-minute rate) and turn red when the port has no link. A node's border turns red when the device stops answering. Names under switch ports are the port descriptions set on the switch, read on every refresh. A link with no reading shows n/a, and a link or node whose status reading is missing turns red. Wi-Fi links are the summed radio traffic of each access point. The Internet, Firewalla to Office-AP and Office-AP to Upstairs-AP links show up or down only: nothing in Grafana measures their traffic.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -4063,12 +4063,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/1\"})",
           "refId": "sw1p1"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4085,12 +4086,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/3\"})",
           "refId": "sw1p3"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4107,12 +4109,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/4\"})",
           "refId": "sw1p4"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4129,12 +4132,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/5\"})",
           "refId": "sw1p5"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4151,12 +4155,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw1\", ifName=\"gigabitEthernet 1/0/6\"})",
           "refId": "sw1p6"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4173,12 +4178,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/2\"})",
           "refId": "sw2p2"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4195,12 +4201,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/3\"})",
           "refId": "sw2p3"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4217,12 +4224,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/4\"})",
           "refId": "sw2p4"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
@@ -4239,12 +4247,13 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "definition": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"}, ifAlias)",
+        "definition": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"})",
         "query": {
-          "qryType": 1,
-          "query": "label_values(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"}, ifAlias)",
+          "qryType": 3,
+          "query": "query_result(ifOperStatus{instance=\"sw2\", ifName=\"gigabitEthernet 1/0/5\"})",
           "refId": "sw2p5"
         },
+        "regex": "/ifAlias=\"([^\"]*)\"/",
         "refresh": 2,
         "hide": 2,
         "includeAll": false,
