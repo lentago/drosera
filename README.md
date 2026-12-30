@@ -54,7 +54,7 @@ proves it.
 | **Serialized apply via concurrency group** | The `apply` job's `concurrency: { group: terraform-apply, cancel-in-progress: false }` in [`terraform.yml`](.github/workflows/terraform.yml) — two quick merges queue instead of racing on the same Terraform state. |
 | **Reusable CI shared across the fleet** | [`docs-check.yml`](.github/workflows/docs-check.yml), [`shellcheck.yml`](.github/workflows/shellcheck.yml) and [`claude.yml`](.github/workflows/claude.yml) are thin wrappers over `uses: lentago/shared-workflows/...@v1.2.3` — one definition maintained centrally, consumed by every repo at an immutable semver tag (shared-workflows ADR-0005). |
 | **Branch protection as a ruleset, not ad-hoc settings** | `main` requires the named checks `gate`, `shellcheck / shellcheck`, and `docs-check / docs-check` and allows squash merges only — enforced at the platform level, so merge is gated on CI, not convention. |
-| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 62 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
+| **Alerting-as-code with written design intent** | [`terraform/alerts.tf`](terraform/alerts.tf) provisions 60 rules across 9 groups (one from the `uvularia-pipeline` module); [`docs/adr/0001-...md`](docs/adr/0001-grafana-native-alerting-for-site-probes.md) records *why* these live in Grafana (not AWS) and why each group's `no_data_state` differs. |
 | **Cross-repo contract discipline** | The [Loki output contract](#loki-output-contract) and [Solidago (AWS) contract](#solidago-aws-contract) sections name exactly which repo owns which label, field, and IAM role — explicit written boundaries instead of drift. |
 
 ## 🛠️ Make a change yourself
@@ -140,7 +140,9 @@ the central Alloy's `external_labels` injects that label.
 
 The six active log streams, keyed by `log_source`. Since Firewalla release
 1.985 (2026-12-22) the box runs Firewalla's own engine, `zssids`, instead of
-Zeek. It writes the same log names, so the `zeek_*` labels stay:
+Zeek. It writes conn, dns, ssl, http and notice logs under the same file names, so
+those `zeek_*` labels stay. `zeek_http` volume halved at the switch, cause not
+yet confirmed (lentago/betula#178):
 
 | `log_source` | Contents |
 |---|---|
