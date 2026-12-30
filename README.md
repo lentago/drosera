@@ -138,9 +138,9 @@ in this path. It attaches the `cluster="lentago-lab"` label itself (a static
 `Labels` directive in its Fluent Bit config), unlike the metrics side, where
 the central Alloy's `external_labels` injects that label.
 
-The eight active log streams, keyed by `log_source` (the four `zeek_http`/
-`zeek_files`/`zeek_notice`/`zeek_weird` streams shipped in betula#58,
-2026-07-02):
+The six active log streams, keyed by `log_source`. Since Firewalla release
+1.985 (2026-12-22) the box runs Firewalla's own engine, `zssids`, instead of
+Zeek. It writes the same log names, so the `zeek_*` labels stay:
 
 | `log_source` | Contents |
 |---|---|
@@ -148,10 +148,13 @@ The eight active log streams, keyed by `log_source` (the four `zeek_http`/
 | `zeek_conn` | TCP/UDP connection summaries — src/dst IP and port, bytes, duration, state. |
 | `zeek_ssl` | TLS handshake records — SNI, certificate subject, cipher, validation status. |
 | `zeek_http` | Plain-HTTP request records — host, URI, method, status, user agent. |
-| `zeek_files` | File-transfer analysis records — MIME type, source, hashes where computed. |
 | `zeek_notice` | Zeek notices — the engine's own alerts/anomalies. Sparse and bursty (~150–200 lines/day measured 2026-08-09), so it carries no ingest-absence alert; see `terraform/alerts.tf`. |
-| `zeek_weird` | Protocol-anomaly records ("weirds") — steady low-volume background (~10k lines/day). |
 | `firewalla_acl` | Firewalla ACL alarm events — blocked/allowed flows, rule name, severity. |
+
+Two streams ended with that release: `zeek_files` (file-transfer records) and
+`zeek_weird` (protocol anomalies). `zssids` writes neither log. Their data from
+before 2026-12-22 stays queryable until it ages out of Loki, and they carry no
+ingest-absence alert.
 
 Beyond the Firewalla streams, the change pipeline ([ADR-0010](docs/adr/0010-change-pipeline-keyed-by-sha.md))
 reads and writes these, all with `cluster="lentago"`:
@@ -189,7 +192,7 @@ look for `device_inventory` gaps (below) and for the metrics pipeline.
 ## Alerting
 
 Terraform provisions the stack's alerting end to end —
-[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **62 rules** across nine
+[`terraform/alerts.tf`](terraform/alerts.tf) and the `uvularia-pipeline` module: **60 rules** across nine
 rule groups (eight in `alerts.tf`) in the `Lentago` folder, plus the stack's first contact point. See
 [docs/adr/0001-grafana-native-alerting-for-site-probes.md](docs/adr/0001-grafana-native-alerting-for-site-probes.md)
 for why this lives in Grafana instead of AWS, and
@@ -204,8 +207,8 @@ for the SLO targets and burn-rate design.
   `no_data_state = "NoData"` deliberately: the probes run from one on-prem vantage
   point, so an on-prem/WAN outage looks identical to a real site outage, and
   alerting on NoData would misfire on every on-prem hiccup instead of a real one.
-- **`Loki ingest absence`** (9 rules — one each for `zeek_dns`, `zeek_conn`,
-  `zeek_ssl`, `zeek_http`, `zeek_files`, `zeek_weird`, `firewalla_acl`,
+- **`Loki ingest absence`** (7 rules — one each for `zeek_dns`, `zeek_conn`,
+  `zeek_ssl`, `zeek_http`, `firewalla_acl`,
   `device_inventory`, and `github_branch_head`, the liveness signal of betula's
   GitHub collector, which the Change pipeline and CI runners groups read with
   `no_data_state = "OK"`; #292): fires when a stream goes quiet longer than its expected
@@ -761,9 +764,9 @@ families are already dropped, #330; look at what no dashboard reads) or the roll
 ### Check Loki label health
 
 `scripts/check-loki-labels.sh` queries Loki for active `log_source` values over
-the last 24h and diffs them against the expected set. That set is the eight
+the last 24h and diffs them against the expected set. That set is the six
 Firewalla streams (`zeek_dns`, `zeek_conn`, `zeek_ssl`, `zeek_http`,
-`zeek_files`, `zeek_notice`, `zeek_weird`, `firewalla_acl`) plus the change
+`zeek_notice`, `firewalla_acl`) plus the change
 pipeline's `drosera_live`, `betula_live`, `sites_live`, `github_actions_run`,
 `github_actions_job` and `change_pipeline_state`. Run it manually as a sanity
 check, or wire it to a cron / GitHub Actions schedule to alert on silent log

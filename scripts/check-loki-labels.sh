@@ -17,7 +17,9 @@ set -euo pipefail
 # github_actions_run / github_actions_job: betula's Actions feed; every day has runs.
 # change_pipeline_state: pipeline-producer/ on LXC 105 writes it every 30 s (#266).
 # sites_live: the sites probe's live event, every probe tick (ships separately from #266).
-EXPECTED=(zeek_dns zeek_conn zeek_ssl zeek_http zeek_files zeek_notice zeek_weird firewalla_acl drosera_live betula_live
+# zeek_files / zeek_weird are absent on purpose: Firewalla 1.985 (2026-12-22) replaced
+# Zeek with an engine that writes neither log (see terraform/alerts.tf).
+EXPECTED=(zeek_dns zeek_conn zeek_ssl zeek_http zeek_notice firewalla_acl drosera_live betula_live
           github_actions_run github_actions_job change_pipeline_state sites_live)
 
 # Loki datasource UID as provisioned by Grafana Cloud for the lentago stack

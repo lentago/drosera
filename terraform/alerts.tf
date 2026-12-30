@@ -226,8 +226,8 @@ locals {
   # discrete alarm events and only 2h-bucket totals were measured here, not
   # minute-level gaps — a 30m window can't rule out a sub-window quiet stretch
   # the way the Zeek streams' measurement does. 1h matches the same
-  # conservative class as zeek_http/zeek_files, which carry the same bucket-
-  # only measurement caveat (#233 review). device_inventory needs no special
+  # conservative class as zeek_http, which carries the same bucket-only
+  # measurement caveat (#233 review). device_inventory needs no special
   # handling because its hourly cron IS a heartbeat — a known-cadence emitter
   # whose absence is unambiguous. Principle: constant-volume streams alert
   # directly; a heartbeat is the robust mechanism for genuinely quiet streams.
@@ -240,6 +240,13 @@ locals {
   # per the same principle as firewalla_acl-but-worse it gets NO absence alert — a
   # quiet day is a real zero, and the checker script still reports it missing if it
   # goes silent for a full 24h.
+  #
+  # 2026-12-22: zeek_files and zeek_weird left the contract. Firewalla release
+  # 1.985 replaced Zeek on the Gold SE with its own engine (zssids), which writes
+  # no files.log or weird.log, so both streams ended at the source. Their absence
+  # rules were removed: an alert nobody can act on is noise. If a later release
+  # writes the logs again, betula still tails them, so add the entries back at the
+  # end of this list.
   loki_ingest_streams = [
     {
       key          = "device-inventory"
@@ -274,14 +281,6 @@ locals {
       summary      = "No zeek_dns log lines ingested in the last 30m. This is a constant, high-volume stream — a zero means the Firewalla Fluent Bit DNS shipper has stopped delivering to Cloud Loki."
     },
     {
-      key          = "zeek-files"
-      stream       = "zeek_files"
-      name         = "Ingest absence — zeek_files"
-      window       = "1h"
-      from_seconds = 3600
-      summary      = "No zeek_files log lines ingested in the last 1h. File-analysis records run ~46k lines/day; the 1h window absorbs quiet periods. A sustained gap means the files shipper has stopped."
-    },
-    {
       key          = "zeek-http"
       stream       = "zeek_http"
       name         = "Ingest absence — zeek_http"
@@ -296,14 +295,6 @@ locals {
       window       = "30m"
       from_seconds = 1800
       summary      = "No zeek_ssl log lines ingested in the last 30m. TLS handshakes are a constant, high-volume stream (~150k lines/day) — a zero means the Firewalla Fluent Bit ssl shipper has stopped delivering to Cloud Loki."
-    },
-    {
-      key          = "zeek-weird"
-      stream       = "zeek_weird"
-      name         = "Ingest absence — zeek_weird"
-      window       = "2h"
-      from_seconds = 7200
-      summary      = "No zeek_weird log lines ingested in the last 2h. Protocol anomalies are steady low-volume background (~10k lines/day); a 2h zero is implausible on a live network and means the weird shipper has stopped."
     },
     {
       # The liveness signal for betula's GitHub collector (LXC 105): one line
